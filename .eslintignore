@@ -1,0 +1,46 @@
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+
+# Coverage directory used by tools like istanbul
+coverage
+.eslintcache
+.eslintrc.js
+
+# Dependency directory
+# https://www.npmjs.org/doc/misc/npm-faq.html#should-i-check-my-node_modules-folder-into-git
+node_modules
+
+# OSX
+.DS_Store
+
+.idea
+.pnpm-debug.log*
+*.css.d.ts
+*.sass.d.ts
+*.scss.d.ts
+
+/build/
+/out/
+/recipes/
+
+# package files
+package.json
+pnpm-lock.yaml
+
+# ferramentas locais de teste/diagnóstico (one-off, usam console/process)
+scripts/cdp-*.js
+scripts/add-*-i18n.js
+scripts/inject-fake-message.js
+scripts/inspect-db.js
+scripts/list-visible-ferdium.js
+scripts/rebrand-*.js
+scripts/seed-services.js
+scripts/update-about-credits.js
+scripts/remove-ferdium-*.py
+scripts/make-icons.py

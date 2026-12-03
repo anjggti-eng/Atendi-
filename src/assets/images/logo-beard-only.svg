@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <g transform="translate(-20 0)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M275 705 L465 295 L655 705" stroke-width="76"/>
+    <path d="M333 580 H597" stroke-width="76"/>
+    <path d="M680 340 H780" stroke-width="56"/>
+    <path d="M730 290 V390" stroke-width="56"/>
+  </g>
+</svg>

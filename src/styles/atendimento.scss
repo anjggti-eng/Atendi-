@@ -1,0 +1,549 @@
+// Painel "Qualificação de atendimento" (FAQ + classificação + transbordo)
+
+// A base do app tem uma regra global `div { height: 100% }` — os containers
+// deste painel precisam voltar a ser intrínsecos.
+.atendimento__tabs,
+.atendimento__card,
+.atendimento__grid,
+.atendimento__badges,
+.atendimento__resultado,
+.atendimento__transbordo,
+.atendimento__erro,
+.atendimento__aviso,
+.atendimento__faq-form,
+.atendimento__acoes,
+.atendimento__faq-head,
+.atendimento__ticket-head,
+.atendimento__apps,
+.atendimento__stats,
+.atendimento__stat,
+.atendimento-drawer__head,
+.atendimento-drawer__corpo,
+.atendimento-drawer__foot,
+.atendimento-drawer__controles,
+.atendimento-drawer__stats,
+.atendimento-drawer__vazio,
+.atendimento-drawer__titulo {
+  height: auto;
+}
+
+// Seletor de app de origem (pills com ícone)
+.atendimento__apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.atendimento__apps-label {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.atendimento__app {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--glass-hairline);
+  background: var(--glass-panel-soft);
+  backdrop-filter: var(--glass-blur);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background: var(--glass-panel);
+  }
+
+  &.is-active {
+    background: linear-gradient(135deg, #7367f0, #9b8cf8);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(115, 103, 240, 0.35);
+  }
+}
+
+.atendimento__app-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+// Painel de controle por app
+.atendimento__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.atendimento__stat {
+  background: var(--glass-panel-soft);
+  border: 1px solid var(--glass-hairline);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.atendimento__stat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.atendimento__stat-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 12.5px;
+
+  dt {
+    opacity: 0.7;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.atendimento__escopo {
+  font-size: 12.5px;
+  opacity: 0.75;
+  align-self: center;
+}
+
+.atendimento__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.atendimento__tab {
+  align-self: flex-start;
+  min-height: 34px;
+  white-space: nowrap;
+  border: 1px solid var(--glass-hairline);
+  background: var(--glass-panel-soft);
+  backdrop-filter: var(--glass-blur);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background: var(--glass-panel);
+  }
+
+  &.is-active {
+    background: linear-gradient(135deg, #7367f0, #9b8cf8);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(115, 103, 240, 0.35);
+  }
+}
+
+.atendimento__card {
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.atendimento__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.atendimento__textarea {
+  min-height: 90px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.atendimento__erro,
+.atendimento__aviso {
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.atendimento__erro {
+  background: rgba(255, 82, 82, 0.14);
+  border: 1px solid rgba(255, 82, 82, 0.4);
+  color: #d32f2f;
+}
+
+.atendimento__aviso {
+  background: rgba(84, 214, 144, 0.16);
+  border: 1px solid rgba(84, 214, 144, 0.45);
+  color: #1e8e5a;
+}
+
+.atendimento__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.atendimento__badge {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--glass-panel-strong);
+  border: 1px solid var(--glass-hairline);
+
+  &--duvida_comercial {
+    background: rgba(115, 103, 240, 0.16);
+    border-color: rgba(115, 103, 240, 0.4);
+  }
+
+  &--suporte_tecnico {
+    background: rgba(52, 152, 219, 0.16);
+    border-color: rgba(52, 152, 219, 0.4);
+  }
+
+  &--reclamacao_critica {
+    background: rgba(255, 82, 82, 0.16);
+    border-color: rgba(255, 82, 82, 0.45);
+    color: #d32f2f;
+  }
+
+  &--fora_de_escopo {
+    background: rgba(150, 150, 160, 0.18);
+    border-color: rgba(150, 150, 160, 0.4);
+  }
+
+  &--saudacao {
+    background: rgba(84, 214, 144, 0.16);
+    border-color: rgba(84, 214, 144, 0.45);
+  }
+
+  &--urgencia-baixa {
+    background: rgba(84, 214, 144, 0.16);
+    border-color: rgba(84, 214, 144, 0.45);
+  }
+
+  &--urgencia-media {
+    background: rgba(255, 193, 7, 0.18);
+    border-color: rgba(255, 193, 7, 0.45);
+  }
+
+  &--urgencia-alta {
+    background: rgba(255, 152, 0, 0.18);
+    border-color: rgba(255, 152, 0, 0.45);
+  }
+
+  &--urgencia-critica {
+    background: rgba(255, 82, 82, 0.18);
+    border-color: rgba(255, 82, 82, 0.5);
+    color: #d32f2f;
+  }
+
+  &--transbordo {
+    background: rgba(255, 82, 82, 0.16);
+    border-color: rgba(255, 82, 82, 0.45);
+    color: #d32f2f;
+  }
+
+  &--ok {
+    background: rgba(84, 214, 144, 0.16);
+    border-color: rgba(84, 214, 144, 0.45);
+    color: #1e8e5a;
+  }
+}
+
+.atendimento__resultado {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--glass-hairline);
+}
+
+.atendimento__lista {
+  margin: 4px 0 12px;
+  padding-left: 18px;
+  font-size: 13px;
+
+  li {
+    margin-bottom: 4px;
+  }
+}
+
+.atendimento__score {
+  display: inline-block;
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #7367f0;
+}
+
+.atendimento__transbordo {
+  background: rgba(255, 82, 82, 0.08);
+  border: 1px solid rgba(255, 82, 82, 0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+.atendimento__faqs,
+.atendimento__tickets {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.atendimento__faq,
+.atendimento__ticket {
+  background: var(--glass-panel-soft);
+  border: 1px solid var(--glass-hairline);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.atendimento__faq-head,
+.atendimento__ticket-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.atendimento__faq-id {
+  font-size: 11px;
+  opacity: 0.65;
+  font-family: ui-monospace, monospace;
+}
+
+.atendimento__faq-acoes {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.atendimento__faq-palavras {
+  margin: 6px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.atendimento__faq-form {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--glass-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.atendimento__acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.atendimento__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  cursor: pointer;
+
+  input {
+    accent-color: #7367f0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Drawer de resposta automática
+   Botão da barra lateral abre este painel sobre a conversa, sem
+   tirar você do app: fila de mensagens reais + ligar/desligar.
+   ---------------------------------------------------------------- */
+
+.app .app__service {
+  position: relative;
+}
+
+.atendimento-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 90000;
+  width: 372px;
+  max-width: 88%;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-panel-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-rim-soft);
+  transform: translateX(-104%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.25s var(--glass-ease, cubic-bezier(0.32, 0.72, 0, 1)),
+    opacity 0.18s ease,
+    visibility 0s linear 0.25s;
+
+  &.is-aberto {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 0.25s var(--glass-ease, cubic-bezier(0.32, 0.72, 0, 1)),
+      opacity 0.18s ease;
+  }
+}
+
+.atendimento-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--glass-hairline);
+  box-shadow: var(--glass-rim-soft);
+}
+
+.atendimento-drawer__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+
+  svg {
+    fill: #7367f0;
+  }
+}
+
+.atendimento-drawer__fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 999px;
+  background: var(--glass-panel-soft);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(127, 127, 127, 0.16);
+  }
+}
+
+.atendimento-drawer__corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+}
+
+.atendimento-drawer__controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .franz-form__button {
+    font-size: 12.5px;
+    padding: 7px 14px;
+  }
+}
+
+.atendimento-drawer__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.atendimento-drawer__stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 999px;
+  background: var(--glass-panel-soft);
+  font-size: 12px;
+  opacity: 0.9;
+
+  b {
+    font-size: 13px;
+    font-weight: 700;
+    color: #7367f0;
+  }
+}
+
+.atendimento-drawer__vazio {
+  padding: 18px 2px 6px;
+  border-top: 1px dashed var(--glass-hairline);
+  margin-top: 12px;
+
+  .settings__message {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+}
+
+.atendimento-drawer__foot {
+  padding: 12px 14px;
+  border-top: 1px solid var(--glass-hairline);
+
+  .franz-form__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+    font-size: 13px;
+  }
+}
+
+// botão do trilho esquerdo
+.sidebar__button--atendimento.is-active {
+  color: #7367f0;
+  background: rgba(115, 103, 240, 0.14);
+}

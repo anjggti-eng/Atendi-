@@ -1,0 +1,88 @@
+name: Build
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (NSIS installer)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build app bundle
+        run: node esbuild.mjs
+
+      - name: Package installer
+        run: npx electron-builder --win nsis --x64
+        env:
+          BUNDLING: "true"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ateendi-windows-installer
+          path: out/*.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS (dmg + zip)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build app bundle
+        run: node esbuild.mjs
+
+      # No Apple certificate in this repository: skip signing/notarization so the
+      # build still produces a usable (unsigned) app. Add secrets later to sign.
+      - name: Package dmg + zip
+        run: npx electron-builder --mac dmg zip --x64 --arm64
+        env:
+          BUNDLING: "true"
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          APPLE_ID: ""
+          APPLEID_PASSWORD: ""
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ateendi-macos-installer
+          path: |
+            out/*.dmg
+            out/*.zip
+          if-no-files-found: error
