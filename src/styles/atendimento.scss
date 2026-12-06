@@ -547,3 +547,69 @@
   color: #7367f0;
   background: rgba(115, 103, 240, 0.14);
 }
+
+// ---- editor de respostas pré-configuradas ----
+.atendimento__subtitulo {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.atendimento__passo {
+  border: 1px solid var(--glass-hairline);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.04);
+
+  .franz-form__field {
+    margin-bottom: 8px;
+  }
+
+  textarea.franz-form__input {
+    resize: vertical;
+    min-height: 60px;
+  }
+}
+
+.atendimento__passo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+
+  strong {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .atendimento__passo-tipo {
+    flex: 1;
+    max-width: 220px;
+  }
+}
+
+.atendimento__opcao {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+
+  .franz-form__input:first-child {
+    flex: 2;
+    min-width: 0;
+  }
+
+  select.franz-form__input {
+    flex: 3;
+    min-width: 0;
+  }
+
+  .franz-form__button {
+    padding: 6px 10px;
+    line-height: 1;
+  }
+}

@@ -393,3 +393,6 @@ server*.log
 ### Python (scripts de icones/branding)
 __pycache__/
 *.pyc
+
+### Ateendi+ (chave privada de licença — NUNCA versionar) ###
+scripts/chaves/

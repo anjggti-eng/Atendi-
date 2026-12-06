@@ -7,10 +7,13 @@ import {
   BaseInvalida,
   type ClienteAtendimento,
   type Faq,
+  type FluxoResposta,
   INTENCAO_LABELS,
   type KnowledgeBase,
+  type Passo,
   type ResultadoAtendimento,
   type Ticket,
+  type TipoPasso,
   type TransbordoConfig,
   URGENCIA_LABELS,
   type Urgencia,
@@ -20,8 +23,12 @@ import {
   carregarTickets,
   carregarTransbordo,
   exportarCsv,
+  fluxoVazio,
   gerarTicket,
+  novaOpcao,
+  passoVazio,
   processarAtendimento,
+  respostasStore,
   salvarBase,
   salvarBaseConfig,
   salvarTickets,
@@ -310,7 +317,164 @@ const messages = defineMessages({
     id: 'settings.atendimento.autoCopiado',
     defaultMessage: 'Resposta copiada.',
   },
+  // respostas pré-configuradas
+  resIntro: {
+    id: 'settings.atendimento.resIntro',
+    defaultMessage:
+      'Respostas pré-configuradas: disparam sozinhas quando o cliente fala uma palavra-chave. Dá para mandar texto, imagem, áudio, menu com opções numeradas (condicional: cada opção leva a uma resposta diferente) e botões rápidos. Rodam antes do FAQ.',
+  },
+  resNova: {
+    id: 'settings.atendimento.resNova',
+    defaultMessage: '+ Nova resposta automática',
+  },
+  resVazia: {
+    id: 'settings.atendimento.resVazia',
+    defaultMessage: 'Nenhuma resposta pré-configurada ainda.',
+  },
+  resNome: {
+    id: 'settings.atendimento.resNome',
+    defaultMessage: 'Nome da resposta',
+  },
+  resGatilhos: {
+    id: 'settings.atendimento.resGatilhos',
+    defaultMessage: 'Palavras que disparam (separadas por vírgula)',
+  },
+  resGatilhosHint: {
+    id: 'settings.atendimento.resGatilhosHint',
+    defaultMessage:
+      'A mensagem é comparada sem acento e sem maiúsculas. Ex.: "cancelar, cancelamento, desistir".',
+  },
+  resPassos: {
+    id: 'settings.atendimento.resPassos',
+    defaultMessage: 'Passos (ordem de envio)',
+  },
+  resTipo: {
+    id: 'settings.atendimento.resTipo',
+    defaultMessage: 'Tipo',
+  },
+  resTipoTexto: {
+    id: 'settings.atendimento.resTipoTexto',
+    defaultMessage: 'Texto',
+  },
+  resTipoImagem: {
+    id: 'settings.atendimento.resTipoImagem',
+    defaultMessage: 'Imagem',
+  },
+  resTipoAudio: {
+    id: 'settings.atendimento.resTipoAudio',
+    defaultMessage: 'Áudio',
+  },
+  resTipoMenu: {
+    id: 'settings.atendimento.resTipoMenu',
+    defaultMessage: 'Menu / botões',
+  },
+  resTexto: {
+    id: 'settings.atendimento.resTexto',
+    defaultMessage: 'Texto enviado',
+  },
+  resUrl: {
+    id: 'settings.atendimento.resUrl',
+    defaultMessage: 'URL da imagem ou áudio',
+  },
+  resLegenda: {
+    id: 'settings.atendimento.resLegenda',
+    defaultMessage: 'Legenda (opcional)',
+  },
+  resPergunta: {
+    id: 'settings.atendimento.resPergunta',
+    defaultMessage: 'Pergunta / cabeçalho do menu',
+  },
+  resOpcoes: {
+    id: 'settings.atendimento.resOpcoes',
+    defaultMessage: 'Opções',
+  },
+  resRotulo: {
+    id: 'settings.atendimento.resRotulo',
+    defaultMessage: 'Rótulo da opção',
+  },
+  resDestino: {
+    id: 'settings.atendimento.resDestino',
+    defaultMessage: 'O que enviar ao escolher',
+  },
+  resEncerrar: {
+    id: 'settings.atendimento.resEncerrar',
+    defaultMessage: 'Encerrar conversa',
+  },
+  resAddTexto: {
+    id: 'settings.atendimento.resAddTexto',
+    defaultMessage: '+ Texto',
+  },
+  resAddImagem: {
+    id: 'settings.atendimento.resAddImagem',
+    defaultMessage: '+ Imagem',
+  },
+  resAddAudio: {
+    id: 'settings.atendimento.resAddAudio',
+    defaultMessage: '+ Áudio',
+  },
+  resAddMenu: {
+    id: 'settings.atendimento.resAddMenu',
+    defaultMessage: '+ Menu',
+  },
+  resRemoverPasso: {
+    id: 'settings.atendimento.resRemoverPasso',
+    defaultMessage: 'Remover passo',
+  },
+  resAdicionarOpcao: {
+    id: 'settings.atendimento.resAdicionarOpcao',
+    defaultMessage: '+ Opção',
+  },
+  resSalvar: {
+    id: 'settings.atendimento.resSalvar',
+    defaultMessage: 'Salvar resposta',
+  },
+  resCancelar: {
+    id: 'settings.atendimento.resCancelar',
+    defaultMessage: 'Cancelar',
+  },
+  resExcluir: {
+    id: 'settings.atendimento.resExcluir',
+    defaultMessage: 'Excluir',
+  },
+  resAtiva: { id: 'settings.atendimento.resAtiva', defaultMessage: 'Ativa' },
+  resInativa: {
+    id: 'settings.atendimento.resInativa',
+    defaultMessage: 'Inativa',
+  },
+  resSalva: {
+    id: 'settings.atendimento.resSalva',
+    defaultMessage: 'Resposta pré-configurada salva.',
+  },
+  resErroNome: {
+    id: 'settings.atendimento.resErroNome',
+    defaultMessage: 'Dê um nome para a resposta.',
+  },
+  resErroGatilho: {
+    id: 'settings.atendimento.resErroGatilho',
+    defaultMessage: 'Informe ao menos uma palavra que dispara a resposta.',
+  },
+  resErroPasso: {
+    id: 'settings.atendimento.resErroPasso',
+    defaultMessage:
+      'Preencha o texto dos passos e a URL de imagem/áudio, ou adicione ao menos uma opção no menu.',
+  },
+  resPasso: {
+    id: 'settings.atendimento.resPasso',
+    defaultMessage: 'Passo',
+  },
 });
+
+/** Resumo de um passo para a lista de respostas pré-configuradas. */
+function resumoPasso(p: Passo): string {
+  if (p.tipo === 'menu') {
+    return `menu: ${p.texto || '…'} [${p.opcoes
+      .map(o => o.rotulo || '…')
+      .join(' | ')}]`;
+  }
+  if (p.tipo === 'imagem') return `imagem: ${p.url || '…'}`;
+  if (p.tipo === 'audio') return `áudio: ${p.url || '…'}`;
+  return p.texto || '…';
+}
 
 type Tab =
   | 'painel'
@@ -368,6 +532,11 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
   const [cliente, setCliente] = useState<ClienteAtendimento>(VAZIO_CLIENTE);
   const [resultado, setResultado] = useState<ResultadoAtendimento | null>(null);
 
+  // respostas pré-configuradas (texto/imagem/áudio/menu)
+  const [fluxos, setFluxos] = useState<FluxoResposta[]>([]);
+  const [editandoResposta, setEditandoResposta] =
+    useState<FluxoResposta | null>(null);
+
   // Recarrega a configuração do escopo selecionado (por app)
   useEffect(() => {
     setBase(carregarBase(escopo));
@@ -377,6 +546,8 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
     setEditando(null);
     setErro(null);
     setAviso(null);
+    setFluxos(respostasStore.listar(escopo ?? ''));
+    setEditandoResposta(null);
   }, [escopo]);
 
   const novoFaq = (): Faq => ({
@@ -433,6 +604,140 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
   const ticketsVisiveis = servicoId
     ? tickets.filter(t => t.servico === servicoId)
     : tickets;
+
+  // ---- respostas pré-configuradas (texto/imagem/áudio/menu) ----
+
+  const recarregarRespostas = () =>
+    setFluxos(respostasStore.listar(escopo ?? ''));
+
+  const editarPasso = (idx: number, mudanca: Partial<Passo>) => {
+    if (!editandoResposta) return;
+    setEditandoResposta({
+      ...editandoResposta,
+      passos: editandoResposta.passos.map((p, i) =>
+        i === idx ? { ...p, ...mudanca } : p,
+      ),
+    });
+  };
+
+  const addPasso = (tipo: TipoPasso) => {
+    if (!editandoResposta) return;
+    setEditandoResposta({
+      ...editandoResposta,
+      passos: [...editandoResposta.passos, passoVazio(tipo)],
+    });
+  };
+
+  const removerPasso = (idx: number) => {
+    if (!editandoResposta || editandoResposta.passos.length <= 1) return;
+    setEditandoResposta({
+      ...editandoResposta,
+      passos: editandoResposta.passos
+        .filter((_, i) => i !== idx)
+        .map(p =>
+          p.tipo === 'menu'
+            ? {
+                ...p,
+                opcoes: p.opcoes.map(o => ({
+                  ...o,
+                  proximo:
+                    o.proximo === null || o.proximo === undefined
+                      ? null
+                      : o.proximo === idx
+                        ? null
+                        : o.proximo > idx
+                          ? o.proximo - 1
+                          : o.proximo,
+                })),
+              }
+            : p,
+        ),
+    });
+  };
+
+  const editarOpcao = (
+    idxPasso: number,
+    idxOp: number,
+    mudanca: Partial<{ rotulo: string; proximo: number | null }>,
+  ) => {
+    if (!editandoResposta) return;
+    setEditandoResposta({
+      ...editandoResposta,
+      passos: editandoResposta.passos.map((p, i) =>
+        i === idxPasso
+          ? {
+              ...p,
+              opcoes: p.opcoes.map((o, j) =>
+                j === idxOp ? { ...o, ...mudanca } : o,
+              ),
+            }
+          : p,
+      ),
+    });
+  };
+
+  const addOpcao = (idxPasso: number) => {
+    if (!editandoResposta) return;
+    setEditandoResposta({
+      ...editandoResposta,
+      passos: editandoResposta.passos.map((p, i) =>
+        i === idxPasso ? { ...p, opcoes: [...p.opcoes, novaOpcao()] } : p,
+      ),
+    });
+  };
+
+  const removerOpcao = (idxPasso: number, idxOp: number) => {
+    if (!editandoResposta) return;
+    setEditandoResposta({
+      ...editandoResposta,
+      passos: editandoResposta.passos.map((p, i) =>
+        i === idxPasso
+          ? { ...p, opcoes: p.opcoes.filter((_, j) => j !== idxOp) }
+          : p,
+      ),
+    });
+  };
+
+  const salvarResposta = () => {
+    if (!editandoResposta) return;
+    if (!editandoResposta.nome.trim()) {
+      setErro(intl.formatMessage(messages.resErroNome));
+      return;
+    }
+    if (!editandoResposta.gatilhos.some(g => g.trim())) {
+      setErro(intl.formatMessage(messages.resErroGatilho));
+      return;
+    }
+    const passoInvalido = editandoResposta.passos.some(p => {
+      if (p.tipo === 'texto') return !p.texto.trim();
+      if (p.tipo === 'imagem' || p.tipo === 'audio') return !p.url.trim();
+      return p.opcoes.length === 0 || p.opcoes.some(o => !o.rotulo.trim());
+    });
+    if (passoInvalido) {
+      setErro(intl.formatMessage(messages.resErroPasso));
+      return;
+    }
+
+    respostasStore.salvar({
+      ...editandoResposta,
+      gatilhos: editandoResposta.gatilhos.map(g => g.trim()).filter(Boolean),
+    });
+    setEditandoResposta(null);
+    recarregarRespostas();
+    setErro(null);
+    setAviso(intl.formatMessage(messages.resSalva));
+  };
+
+  const alternarFluxo = (fluxo: FluxoResposta) => {
+    respostasStore.salvar({ ...fluxo, ativo: !fluxo.ativo });
+    recarregarRespostas();
+  };
+
+  const excluirFluxo = (fluxo: FluxoResposta) => {
+    respostasStore.remover(fluxo.id);
+    recarregarRespostas();
+    if (editandoResposta?.id === fluxo.id) setEditandoResposta(null);
+  };
 
   const exportar = () => {
     const csv = exportarCsv(ticketsVisiveis);
@@ -658,6 +963,364 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
                     </div>
                   </li>
                 ))}
+            </ul>
+          </div>
+        )}
+
+        {tab === 'automatico' && editandoResposta && (
+          <div className="atendimento__card">
+            <p className="settings__message">
+              {intl.formatMessage(messages.resIntro)}
+            </p>
+
+            <label className="franz-form__field" htmlFor="res-nome">
+              <span className="franz-form__label">
+                {intl.formatMessage(messages.resNome)}
+              </span>
+              <input
+                id="res-nome"
+                className="franz-form__input"
+                value={editandoResposta.nome}
+                onChange={e =>
+                  setEditandoResposta({
+                    ...editandoResposta,
+                    nome: e.target.value,
+                  })
+                }
+              />
+            </label>
+
+            <label className="franz-form__field" htmlFor="res-gatilhos">
+              <span className="franz-form__label">
+                {intl.formatMessage(messages.resGatilhos)}
+              </span>
+              <input
+                id="res-gatilhos"
+                className="franz-form__input"
+                value={editandoResposta.gatilhos.join(', ')}
+                onChange={e =>
+                  setEditandoResposta({
+                    ...editandoResposta,
+                    gatilhos: e.target.value.split(',').map(g => g.trim()),
+                  })
+                }
+              />
+            </label>
+            <p className="atendimento__faq-palavras">
+              {intl.formatMessage(messages.resGatilhosHint)}
+            </p>
+
+            <h4 className="atendimento__subtitulo">
+              {intl.formatMessage(messages.resPassos)}
+            </h4>
+
+            {editandoResposta.passos.map((passo, idx) => (
+              <div key={passo.id} className="atendimento__passo">
+                <div className="atendimento__passo-head">
+                  <strong>
+                    {intl.formatMessage(messages.resPasso)} {idx + 1}
+                  </strong>
+                  <select
+                    aria-label={intl.formatMessage(messages.resTipo)}
+                    className="franz-form__input atendimento__passo-tipo"
+                    value={passo.tipo}
+                    onChange={e =>
+                      editarPasso(idx, {
+                        tipo: e.target.value as TipoPasso,
+                        opcoes:
+                          e.target.value === 'menu' && passo.opcoes.length === 0
+                            ? [novaOpcao()]
+                            : passo.opcoes,
+                      })
+                    }
+                  >
+                    <option value="texto">
+                      {intl.formatMessage(messages.resTipoTexto)}
+                    </option>
+                    <option value="imagem">
+                      {intl.formatMessage(messages.resTipoImagem)}
+                    </option>
+                    <option value="audio">
+                      {intl.formatMessage(messages.resTipoAudio)}
+                    </option>
+                    <option value="menu">
+                      {intl.formatMessage(messages.resTipoMenu)}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    className="franz-form__button franz-form__button--secondary"
+                    onClick={() => removerPasso(idx)}
+                    disabled={editandoResposta.passos.length <= 1}
+                  >
+                    {intl.formatMessage(messages.resRemoverPasso)}
+                  </button>
+                </div>
+
+                {passo.tipo === 'menu' && (
+                  <>
+                    <label
+                      className="franz-form__field"
+                      htmlFor={`res-pergunta-${passo.id}`}
+                    >
+                      <span className="franz-form__label">
+                        {intl.formatMessage(messages.resPergunta)}
+                      </span>
+                      <textarea
+                        id={`res-pergunta-${passo.id}`}
+                        className="franz-form__input"
+                        rows={2}
+                        value={passo.texto}
+                        onChange={e =>
+                          editarPasso(idx, { texto: e.target.value })
+                        }
+                      />
+                    </label>
+                    <span className="franz-form__label">
+                      {intl.formatMessage(messages.resOpcoes)}
+                    </span>
+                    {passo.opcoes.map((op, j) => (
+                      <div key={op.id} className="atendimento__opcao">
+                        <input
+                          aria-label={intl.formatMessage(messages.resRotulo)}
+                          className="franz-form__input"
+                          placeholder={intl.formatMessage(messages.resRotulo)}
+                          value={op.rotulo}
+                          onChange={e =>
+                            editarOpcao(idx, j, { rotulo: e.target.value })
+                          }
+                        />
+                        <select
+                          aria-label={intl.formatMessage(messages.resDestino)}
+                          className="franz-form__input"
+                          value={op.proximo === null ? '' : String(op.proximo)}
+                          onChange={e =>
+                            editarOpcao(idx, j, {
+                              proximo:
+                                e.target.value === ''
+                                  ? null
+                                  : Number(e.target.value),
+                            })
+                          }
+                        >
+                          <option value="">
+                            {intl.formatMessage(messages.resEncerrar)}
+                          </option>
+                          {editandoResposta.passos.map((p2, i2) => (
+                            <option key={p2.id} value={String(i2)}>
+                              {`${intl.formatMessage(messages.resPasso)} ${i2 + 1} — ${resumoPasso(p2).slice(0, 32)}`}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="franz-form__button franz-form__button--secondary"
+                          onClick={() => removerOpcao(idx, j)}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="franz-form__button franz-form__button--secondary"
+                      onClick={() => addOpcao(idx)}
+                    >
+                      {intl.formatMessage(messages.resAdicionarOpcao)}
+                    </button>
+                  </>
+                )}
+
+                {passo.tipo === 'texto' && (
+                  <label
+                    className="franz-form__field"
+                    htmlFor={`res-texto-${passo.id}`}
+                  >
+                    <span className="franz-form__label">
+                      {intl.formatMessage(messages.resTexto)}
+                    </span>
+                    <textarea
+                      id={`res-texto-${passo.id}`}
+                      className="franz-form__input"
+                      rows={3}
+                      value={passo.texto}
+                      onChange={e =>
+                        editarPasso(idx, { texto: e.target.value })
+                      }
+                    />
+                  </label>
+                )}
+
+                {(passo.tipo === 'imagem' || passo.tipo === 'audio') && (
+                  <>
+                    <label
+                      className="franz-form__field"
+                      htmlFor={`res-url-${passo.id}`}
+                    >
+                      <span className="franz-form__label">
+                        {intl.formatMessage(messages.resUrl)}
+                      </span>
+                      <input
+                        id={`res-url-${passo.id}`}
+                        className="franz-form__input"
+                        placeholder="https://…"
+                        value={passo.url}
+                        onChange={e =>
+                          editarPasso(idx, { url: e.target.value })
+                        }
+                      />
+                    </label>
+                    <label
+                      className="franz-form__field"
+                      htmlFor={`res-legenda-${passo.id}`}
+                    >
+                      <span className="franz-form__label">
+                        {intl.formatMessage(messages.resLegenda)}
+                      </span>
+                      <input
+                        id={`res-legenda-${passo.id}`}
+                        className="franz-form__input"
+                        value={passo.legenda}
+                        onChange={e =>
+                          editarPasso(idx, { legenda: e.target.value })
+                        }
+                      />
+                    </label>
+                  </>
+                )}
+              </div>
+            ))}
+
+            <div className="atendimento__acoes">
+              <button
+                type="button"
+                className="franz-form__button franz-form__button--secondary"
+                onClick={() => addPasso('texto')}
+              >
+                {intl.formatMessage(messages.resAddTexto)}
+              </button>
+              <button
+                type="button"
+                className="franz-form__button franz-form__button--secondary"
+                onClick={() => addPasso('imagem')}
+              >
+                {intl.formatMessage(messages.resAddImagem)}
+              </button>
+              <button
+                type="button"
+                className="franz-form__button franz-form__button--secondary"
+                onClick={() => addPasso('audio')}
+              >
+                {intl.formatMessage(messages.resAddAudio)}
+              </button>
+              <button
+                type="button"
+                className="franz-form__button franz-form__button--secondary"
+                onClick={() => addPasso('menu')}
+              >
+                {intl.formatMessage(messages.resAddMenu)}
+              </button>
+            </div>
+
+            <div className="atendimento__acoes">
+              <button
+                type="button"
+                className="franz-form__button"
+                onClick={salvarResposta}
+              >
+                {intl.formatMessage(messages.resSalvar)}
+              </button>
+              <button
+                type="button"
+                className="franz-form__button franz-form__button--secondary"
+                onClick={() => {
+                  setEditandoResposta(null);
+                  setErro(null);
+                }}
+              >
+                {intl.formatMessage(messages.resCancelar)}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {tab === 'automatico' && !editandoResposta && (
+          <div className="atendimento__card">
+            <p className="settings__message">
+              {intl.formatMessage(messages.resIntro)}
+            </p>
+
+            <div className="atendimento__acoes">
+              <button
+                type="button"
+                className="franz-form__button"
+                onClick={() => setEditandoResposta(fluxoVazio(escopo ?? ''))}
+              >
+                {intl.formatMessage(messages.resNova)}
+              </button>
+            </div>
+
+            {fluxos.length === 0 && (
+              <p className="settings__message">
+                {intl.formatMessage(messages.resVazia)}
+              </p>
+            )}
+
+            <ul className="atendimento__tickets">
+              {fluxos.map(fluxo => (
+                <li key={fluxo.id} className="atendimento__ticket">
+                  <div className="atendimento__ticket-head">
+                    <strong>{fluxo.nome}</strong>
+                    <span className="atendimento__faq-id">
+                      {fluxo.gatilhos.join(', ')}
+                    </span>
+                    <span
+                      className={`atendimento__badge ${
+                        fluxo.ativo
+                          ? 'atendimento__badge--ok'
+                          : 'atendimento__badge--fora_de_escopo'
+                      }`}
+                    >
+                      {fluxo.ativo
+                        ? intl.formatMessage(messages.resAtiva)
+                        : intl.formatMessage(messages.resInativa)}
+                    </span>
+                    <span className="atendimento__faq-id">
+                      {fluxo.passos.length}
+                    </span>
+                  </div>
+
+                  <p className="atendimento__faq-palavras">
+                    {fluxo.passos.map(p => resumoPasso(p)).join('  →  ')}
+                  </p>
+
+                  <div className="atendimento__acoes">
+                    <button
+                      type="button"
+                      className="franz-form__button franz-form__button--secondary"
+                      onClick={() => alternarFluxo(fluxo)}
+                    >
+                      {fluxo.ativo
+                        ? intl.formatMessage(messages.resInativa)
+                        : intl.formatMessage(messages.resAtiva)}
+                    </button>
+                    <button
+                      type="button"
+                      className="franz-form__button franz-form__button--secondary"
+                      onClick={() => setEditandoResposta(fluxo)}
+                    >
+                      {intl.formatMessage(messages.editFaq)}
+                    </button>
+                    <button
+                      type="button"
+                      className="franz-form__button franz-form__button--secondary"
+                      onClick={() => excluirFluxo(fluxo)}
+                    >
+                      {intl.formatMessage(messages.resExcluir)}
+                    </button>
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
         )}

@@ -19,12 +19,24 @@ async function main() {
   const port = process.env.CDP_PORT || '9222';
   const list = JSON.parse(await get(`http://127.0.0.1:${port}/json/list`));
   // CDP_URL: trecho da URL do alvo (ex.: web.whatsapp.com) — pega o webview.
+  // CDP_TITLE: trecho do título (ex.: "(3) WhatsApp") — desempata quando
+  // há vários webviews com a mesma URL.
   const alvo = process.env.CDP_URL;
-  const page = alvo
-    ? list.find(t => t.url.includes(alvo) && t.webSocketDebuggerUrl)
-    : list.find(
+  const titulo = process.env.CDP_TITLE;
+  const candidatos = list.filter(t => t.webSocketDebuggerUrl);
+  const page = (alvo
+    ? candidatos.filter(t => t.url.includes(alvo))
+    : candidatos.filter(
         t => t.type === 'page' && !t.url.startsWith('devtools://'),
-      );
+      )
+  ).find(t => {
+    // "!trecho" exclui (ex.: "!Business" pega o WhatsApp pessoal mesmo
+    // quando o contador do título muda de "(2)" para "(3)").
+    const negar = titulo?.startsWith('!');
+    const alvoTitulo = negar ? titulo.slice(1) : titulo;
+    const bate = !alvoTitulo || (t.title || '').includes(alvoTitulo);
+    return negar ? !bate : bate;
+  });
   if (!page) {
     console.error('nenhuma página encontrada');
     process.exit(1);

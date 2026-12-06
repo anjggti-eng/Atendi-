@@ -5,6 +5,7 @@
 import { makeAutoObservable } from 'mobx';
 
 import { gerarTicket, processarAtendimento } from './pipeline';
+import { respostasStore } from './respostas';
 import type { ClienteAtendimento, ResultadoAtendimento, Ticket } from './types';
 
 const KEY_INBOX = 'ateendi.atendimento.inbox';
@@ -16,6 +17,14 @@ export type StatusMensagem =
   | 'TRANSBORDADO' // sem cobertura/risco — ticket gerado, humano decide
   | 'IGNORADA'; // atendimento automático desligado
 
+/** O que deve ser entregue na conversa (texto e/ou mídia). */
+export interface RespostaEnvio {
+  texto: string | null;
+  midia: { tipo: 'imagem' | 'audio'; url: string } | null;
+  /** Nome da resposta pré-configurada que originou (quando houver). */
+  fluxoNome?: string;
+}
+
 export interface MensagemEntrante {
   id: string;
   servico: string;
@@ -26,6 +35,10 @@ export interface MensagemEntrante {
   resultado: ResultadoAtendimento;
   /** Texto que foi (ou seria) pré-escrito no campo de digitação. */
   respostaEnviada: string | null;
+  /** Mídia preparada pela resposta pré-configurada (imagem/áudio). */
+  midia: { tipo: 'imagem' | 'audio'; url: string } | null;
+  /** Resposta pré-configurada que disparou, quando foi o caso. */
+  fluxoNome: string | null;
   ticketId: string | null;
 }
 
@@ -79,7 +92,7 @@ class AtendimentoInbox {
     remetente: string;
     texto: string;
     recebidoEm: string;
-  }): string | null {
+  }): RespostaEnvio | null {
     const cliente: ClienteAtendimento = {
       cliente_id: '',
       nome: entrada.remetente,
@@ -94,21 +107,40 @@ class AtendimentoInbox {
 
     let status: StatusMensagem;
     let respostaEnviada: string | null = null;
+    let midia: RespostaEnvio['midia'] = null;
+    let fluxoNome: string | null = null;
     let ticketId: string | null = null;
 
-    if (!this.autoAtivo) {
-      status = 'IGNORADA';
-    } else if (resultado.transbordo) {
-      status = 'TRANSBORDADO';
-      const ticket: Ticket = gerarTicket(resultado, {
-        mensagem: entrada.texto,
-        cliente,
-        servico: entrada.servico || undefined,
+    if (this.autoAtivo) {
+      // 1) Resposta pré-configurada (texto, imagem, áudio, menu, botões)
+      //    tem prioridade sobre o pipeline de FAQ — é o que o usuário montou.
+      const pre = respostasStore.processar({
+        servico: entrada.servico,
+        remetente: entrada.remetente,
+        texto: entrada.texto,
       });
-      ticketId = ticket.ticket_id;
+
+      if (pre && (pre.texto || pre.midia)) {
+        status = 'RESPONDIDO';
+        respostaEnviada = pre.texto;
+        midia = pre.midia;
+        fluxoNome = pre.fluxoNome;
+      } else if (resultado.transbordo) {
+        // 2) Sem cobertura: ticket para o humano decidir.
+        status = 'TRANSBORDADO';
+        const ticket: Ticket = gerarTicket(resultado, {
+          mensagem: entrada.texto,
+          cliente,
+          servico: entrada.servico || undefined,
+        });
+        ticketId = ticket.ticket_id;
+      } else {
+        // 3) Base de FAQ cobriu o tema.
+        status = 'RESPONDIDO';
+        respostaEnviada = resultado.resposta;
+      }
     } else {
-      status = 'RESPONDIDO';
-      respostaEnviada = resultado.resposta;
+      status = 'IGNORADA';
     }
 
     const item: MensagemEntrante = {
@@ -122,13 +154,17 @@ class AtendimentoInbox {
       status,
       resultado,
       respostaEnviada,
+      midia,
+      fluxoNome,
       ticketId,
     };
 
     this.mensagens = [item, ...this.mensagens].slice(0, LIMITE_FILA);
     this.persistir();
 
-    return respostaEnviada;
+    if (status !== 'RESPONDIDO') return null;
+    if (!respostaEnviada && !midia) return null;
+    return { texto: respostaEnviada, midia, fluxoNome: fluxoNome ?? undefined };
   }
 
   marcarFalha(erro: string): void {

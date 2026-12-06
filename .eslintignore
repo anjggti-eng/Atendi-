@@ -35,11 +35,15 @@ pnpm-lock.yaml
 
 # ferramentas locais de teste/diagnóstico (one-off, usam console/process)
 scripts/cdp-*.js
+scripts/emitir-licenca.js
+scripts/seed-*.js
 scripts/add-*-i18n.js
-scripts/inject-fake-message.js
+scripts/inject-fake-*.js
+scripts/chaves/
 scripts/inspect-db.js
 scripts/list-visible-ferdium.js
 scripts/rebrand-*.js
+scripts/seed-resposta.js
 scripts/seed-services.js
 scripts/update-about-credits.js
 scripts/remove-ferdium-*.py

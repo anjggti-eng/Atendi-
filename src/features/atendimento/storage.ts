@@ -14,11 +14,44 @@ const KEY_BASE_CONFIG = 'ateendi.atendimento.baseConfig';
 const KEY_TRANSBORDO = 'ateendi.atendimento.transbordo';
 const KEY_TICKETS = 'ateendi.atendimento.tickets';
 
-/** Chave por app; quando não há app selecionado usa a chave compartilhada. */
+/**
+ * Chave por app; quando não há app selecionado usa a chave compartilhada.
+ *
+ * Atenção: `base` já vem qualificada ("ateendi.atendimento.base") — o
+ * compartilhado é ela mesma. Um prefixo extra aqui gravava a base num
+ * destino que o pipeline (que sempre passa `servico`) nunca lia, e a
+ * configuração de FAQ do usuário era ignorada na hora de responder.
+ */
 function svcKey(base: string, servico?: string): string {
-  return servico
-    ? `ateendi.atendimento.svc.${servico}.${base}`
-    : `ateendi.atendimento.${base}`;
+  return servico ? `ateendi.atendimento.svc.${servico}.${base}` : base;
+}
+
+/** Chave legada com `ateendi.atendimento.` duplicado (bug antigo). */
+function chaveLegada(base: string): string {
+  return `ateendi.atendimento.${base}`;
+}
+
+/**
+ * Lê o bruto na ordem: chave do app → compartilhada → legada.
+ * A legada é migrada para a chave correta na primeira leitura.
+ */
+function lerBruto(base: string, servico?: string): string | null {
+  try {
+    if (servico) {
+      const proprio = localStorage.getItem(svcKey(base, servico));
+      if (proprio) return proprio;
+    }
+    const compartilhada = localStorage.getItem(base);
+    if (compartilhada) return compartilhada;
+    const legada = localStorage.getItem(chaveLegada(base));
+    if (legada) {
+      localStorage.setItem(base, legada);
+      return legada;
+    }
+  } catch {
+    // localStorage indisponível: segue com o padrão.
+  }
+  return null;
 }
 
 const ID_VALIDO = /^[\d_a-z-]{3,60}$/;
@@ -36,11 +69,8 @@ export class BaseInvalida extends Error {}
  * herda a compartilhada (migração suave do estado único para o estado por app).
  */
 function lerServico<T>(base: string, padrao: T, servico?: string): T {
-  const chave = svcKey(base, servico);
   try {
-    let bruto = servico ? localStorage.getItem(chave) : null;
-    if (!bruto && servico)
-      bruto = localStorage.getItem(`ateendi.atendimento.${base}`);
+    const bruto = lerBruto(base, servico);
     if (!bruto) return padrao;
     return { ...padrao, ...JSON.parse(bruto) } as T;
   } catch {
@@ -123,9 +153,7 @@ export function validarBase(base: unknown): KnowledgeBase {
 
 export function carregarBase(servico?: string): KnowledgeBase {
   try {
-    const chave = svcKey(KEY_BASE, servico);
-    let bruto = servico ? localStorage.getItem(chave) : null;
-    if (!bruto && servico) bruto = localStorage.getItem(KEY_BASE);
+    const bruto = lerBruto(KEY_BASE, servico);
     if (!bruto) return DEFAULT_BASE;
     return validarBase(JSON.parse(bruto));
   } catch {

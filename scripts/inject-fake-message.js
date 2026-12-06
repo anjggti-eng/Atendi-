@@ -37,9 +37,17 @@ async function main() {
   const port = process.env.CDP_PORT || '9222';
 
   const list = JSON.parse(await get(`http://127.0.0.1:${port}/json/list`));
-  const page = list.find(
-    t => t.url.includes('web.whatsapp.com') && t.webSocketDebuggerUrl,
-  );
+  // CDP_TITLE desempata quando há vários webviews com a mesma URL
+  // (ex.: WhatsApp pessoal "(3)" x WhatsApp Business "(1)").
+  const titulo = process.env.CDP_TITLE;
+  const page = list
+    .filter(t => t.url.includes('web.whatsapp.com') && t.webSocketDebuggerUrl)
+    .find(t => {
+      const negar = titulo?.startsWith('!');
+      const alvoTitulo = negar ? titulo.slice(1) : titulo;
+      const bate = !alvoTitulo || (t.title || '').includes(alvoTitulo);
+      return negar ? !bate : bate;
+    });
   if (!page) {
     console.error('webview do WhatsApp não encontrado');
     process.exit(1);
@@ -64,7 +72,8 @@ async function main() {
 
   await new Promise(r => ws.addEventListener('open', r));
 
-  const horas = modo === 'old' ? 3 : 0;
+  const horas =
+    modo === 'old' ? 3 : modo === 'future' ? -7.5 : 0; // future = relógio à frente
   const autor = modo === 'out' ? 'Você' : 'Maria Teste';
   const icone = modo === 'out'
     ? '<span data-icon="msg-check"></span>'

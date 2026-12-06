@@ -9,6 +9,7 @@ import download from './download';
 import focusState from './focusState';
 import languageDetect from './languageDetect';
 import localServer from './localServer';
+import midia from './midia';
 import processManager from './processManager';
 import sessionStorage from './sessionStorage';
 import settings from './settings';
@@ -23,6 +24,7 @@ export default (params: {
   autoUpdate(params);
   appIndicator(params);
   clipboard();
+  midia();
   download(params);
   processManager();
   localServer(params);

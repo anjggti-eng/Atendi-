@@ -36,3 +36,14 @@ export {
   gerarTicket,
   type EntradaAtendimento,
 } from './pipeline';
+export {
+  fluxoVazio,
+  novaOpcao,
+  passoVazio,
+  respostasStore,
+  type FluxoResposta,
+  type OpcaoMenu,
+  type Passo,
+  type RespostaPreparada,
+  type TipoPasso,
+} from './respostas';

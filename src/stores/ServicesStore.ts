@@ -10,7 +10,10 @@ import type { Actions } from '../actions/lib/actions';
 import type { ApiInterface } from '../api';
 import { DEFAULT_SERVICE_SETTINGS, KEEP_WS_LOADED_USID } from '../config';
 import { ferdiumVersion } from '../environment-remote';
-import { atendimentoInbox } from '../features/atendimento/inbox';
+import {
+  type RespostaEnvio,
+  atendimentoInbox,
+} from '../features/atendimento/inbox';
 import { workspaceStore } from '../features/workspaces';
 import { writeTextToClipboard } from '../helpers/clipboard-helpers';
 import {
@@ -855,9 +858,9 @@ export default class ServicesStore extends TypedStore {
 
         debug(`Atendimento: mensagem recebida em '${serviceId}'`, texto);
 
-        let resposta: string | null = null;
+        let envio: RespostaEnvio | null = null;
         try {
-          resposta = atendimentoInbox.receber({
+          envio = atendimentoInbox.receber({
             servico: serviceId,
             remetente: remetente ?? '',
             texto: String(texto),
@@ -868,13 +871,13 @@ export default class ServicesStore extends TypedStore {
           break;
         }
 
-        // Só pré-escreve quando há resposta coberta pela base; no transbordo
-        // o ticket já foi gerado e o humano decide.
-        if (resposta) {
+        // Pré-escreve o texto e/ou anexa a mídia (imagem/áudio) no webview.
+        // No transbordo não há envio: o ticket já foi gerado e o humano decide.
+        if (envio && (envio.texto || envio.midia)) {
           this.actions.service.sendIPCMessage({
             serviceId,
             channel: 'atendimento:reply',
-            args: { texto: resposta },
+            args: { texto: envio.texto, midia: envio.midia },
           });
         }
 

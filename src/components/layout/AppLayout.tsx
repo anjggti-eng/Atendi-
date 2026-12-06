@@ -17,6 +17,7 @@ import { Component as PublishDebugInfo } from '../../features/publishDebugInfo';
 import { Component as QuickSwitch } from '../../features/quickSwitch';
 import { updateVersionParse } from '../../helpers/update-helpers';
 import AtendimentoDrawer from '../atendimento/AtendimentoDrawer';
+import LicencaBloqueio from '../licenca/LicencaBloqueio';
 import InfoBar from '../ui/InfoBar';
 import ErrorBoundary from '../util/ErrorBoundary';
 
@@ -224,6 +225,8 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
             </div>
           </div>
         </ErrorBoundary>
+        {/* Trial de 7 dias venceu: cobre o APP INTEIRO até a chave válida. */}
+        <LicencaBloqueio />
       </>
     );
   }
