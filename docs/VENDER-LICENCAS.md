@@ -17,6 +17,25 @@ Seu PC (você)                              PC do cliente
 - Você emite a chave no seu PC e envia por WhatsApp/e-mail. Ele cola e ativa.
 - A validação é offline: não existe consulta a servidor, nada para hospedar.
 
+### Amarração ao computador (recomendado)
+
+Cada instalação mostra um **Código deste computador** em
+**Configurações → Licença** (e também na tela de bloqueio), no formato
+`XXXX-XXXX-XXXX-XXXX`.
+
+- O cliente copia o código e envia para você (botão **Copiar**).
+- Você emite com `--maquina XXXX-XXXX-XXXX-XXXX`.
+- A chave só é aceita naquele PC. Copiada para outro computador, o app recusa
+  com “Esta licença foi emitida para outro computador”.
+- Chaves emitidas **sem** o código continuam valendo em qualquer PC — use só
+  para casos especiais (demonstração, cliente que troca muito de máquina).
+- Se o cliente trocar de computador, emita uma chave nova com o código novo.
+  É gratuito para você; só registre no CSV.
+
+Isso é uma trava de conveniência: impede o repasse casual de chaves entre
+clientes. Quem editar o app consegue burlar — proteção total exigiria
+validação online, que este modelo offline não tem.
+
 ## 2. Planos e preço (sugestão — você decide)
 
 | Plano   | Prazo    | Preço sugerido | Equivalente/mês |
@@ -43,22 +62,24 @@ um checkout (Kiwify/Hotmart) e continuar enviando a chave manualmente.
 
 1. Cliente instala o app e testa os 7 dias.
 2. Ele escolhe o plano e paga.
-3. No seu PC, dê **duplo clique em `Emitir-licenca.cmd`** (na pasta do
-   projeto) e informe cliente + plano. A chave aparece na tela.
-4. Copie a linha `ATP1...` e envie para o cliente.
-5. Ele cola em **Configurações → Licença → Ativar licença** (funciona a
+3. Peça o **Código deste computador** (Configurações → Licença → Copiar).
+4. No seu PC, dê **duplo clique em `Emitir-licenca.cmd`** (na pasta do
+   projeto) e informe cliente, plano e o código do computador. A chave aparece
+   na tela.
+5. Copie a linha `ATP1...` e envie para o cliente.
+6. Ele cola em **Configurações → Licença → Ativar licença** (funciona a
    qualquer momento, inclusive durante o teste) ou, se o app já estiver
    bloqueado, na tela “Período gratuito encerrado”.
-6. A emissão é registrada sozinha em `scripts/chaves/licencas.csv`.
+7. A emissão é registrada sozinha em `scripts/chaves/licencas.csv`.
 
 Sem interface? Use o comando direto:
 
 ```powershell
 cd C:\Users\JOHN\Documents\ateendi-plus
-node scripts/emitir-licenca.js --cliente "João Silva" --plano 1ano
+node scripts/emitir-licenca.js --cliente "João Silva" --plano 1ano --maquina XXXX-XXXX-XXXX-XXXX
 ```
 
-Em lote (uma venda por linha, `cliente;plano`):
+Em lote (uma venda por linha, `cliente;plano;dias;maquina`):
 
 ```powershell
 node scripts/emitir-licenca.js --lote clientes.csv
@@ -72,16 +93,19 @@ node scripts/emitir-licenca.js --listar
 
 ## 5. Mensagem pronta para o cliente
 
-> Olá, [nome]! Sua licença do **Ateendi+** do plano **[plano]** está pronta. ✅
+> Olá, [nome]! Para liberar o **Ateendi+** do plano **[plano]**, preciso do
+> código deste computador:
 >
-> 1. Abra o Ateendi+.
-> 2. Quando aparecer a tela “Período gratuito encerrado”, cole a chave abaixo
->    no campo **Chave de licença** e clique em **Ativar**.
+> 1. Abra o Ateendi+ e vá em **Configurações → Licença**.
+> 2. Toque em **Copiar** ao lado de “Código deste computador” e me envie.
 >
-> `ATP1....`
+> Assim que confirmar o pagamento, envio a sua chave. Ela vale para **este
+> computador**, até **[data]**. Guarde esta mensagem: a chave é o seu
+> comprovante.
 >
-> Sua licença vale até **[data]**. Guarde esta mensagem: a chave é o seu
-> comprovante. Qualquer dúvida, me chame por aqui.
+> Para ativar: cole a chave em **Configurações → Licença → Ativar licença**. Se
+> o período gratuito já tiver acabado, a mesma tela aparece sozinha ao abrir o
+> app.
 
 ## 6. Renovação
 
@@ -95,9 +119,8 @@ compras fora da loja. Tenha uma política clara e cumpra.
 
 **Ponto importante:** licença offline **não pode ser revogada**. Depois de
 enviada, a chave vale até a data de expiração — mesmo que o cliente peça
-reembolso. Para um negócio pequeno isso costuma ser aceitável; se virar
-problema, o caminho é validar online (servidor) ou amarrar a licença ao
-computador, o que exige desenvolvimento extra.
+reembolso. A amarração ao computador reduz o repasse de chaves, mas não
+revoga: se virar problema, o caminho é validar online (servidor).
 
 ## 8. Segurança
 
@@ -120,6 +143,6 @@ os limites e as regras mudam com o faturamento.
 
 1. ~~**Aba “Licença” nas configurações**~~ — feito: a chave pode ser ativada
    a qualquer momento em **Configurações → Licença**.
-2. **Amarrar a licença ao computador** — reduz o compartilhamento de chaves
-   entre clientes.
+2. ~~**Amarrar a licença ao computador**~~ — feito: `--maquina` no emissor e
+   o “Código deste computador” no app.
 3. **Página de vendas** com os planos e um botão de pagamento.

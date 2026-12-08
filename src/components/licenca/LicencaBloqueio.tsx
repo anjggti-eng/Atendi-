@@ -2,6 +2,7 @@ import { observer } from 'mobx-react';
 import { useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 
+import { copiarTexto } from '../../features/licenca/copiar';
 import { licencaStore } from '../../features/licenca/licenca';
 
 const messages = defineMessages({
@@ -46,6 +47,28 @@ const messages = defineMessages({
     id: 'licenca.bloqueio.erroExpirada',
     defaultMessage: 'Esta licença já expirou. Renove o plano para continuar.',
   },
+  erroMaquina: {
+    id: 'licenca.bloqueio.erroMaquina',
+    defaultMessage:
+      'Esta licença foi emitida para outro computador. Peça uma chave usando o código acima.',
+  },
+  codigoRotulo: {
+    id: 'licenca.bloqueio.codigoRotulo',
+    defaultMessage: 'Código deste computador',
+  },
+  codigoAjuda: {
+    id: 'licenca.bloqueio.codigoAjuda',
+    defaultMessage:
+      'Envie este código ao suporte junto com o comprovante para receber a chave deste PC.',
+  },
+  copiar: {
+    id: 'licenca.bloqueio.copiar',
+    defaultMessage: 'Copiar',
+  },
+  copiado: {
+    id: 'licenca.bloqueio.copiado',
+    defaultMessage: 'Copiado!',
+  },
   contato: {
     id: 'licenca.bloqueio.contato',
     defaultMessage:
@@ -62,10 +85,18 @@ const LicencaBloqueio = observer(function LicencaBloqueio() {
   const intl = useIntl();
   const [chave, setChave] = useState('');
   const [verificando, setVerificando] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
   if (!licencaStore.bloqueada) return null;
 
   const erro = licencaStore.erroAtivacao;
+
+  const copiarCodigo = async () => {
+    const ok = await copiarTexto(licencaStore.codigoComputador);
+    if (!ok) return;
+    setCopiado(true);
+    window.setTimeout(() => setCopiado(false), 2000);
+  };
 
   const ativar = () => {
     if (!chave.trim() || verificando) return;
@@ -95,6 +126,28 @@ const LicencaBloqueio = observer(function LicencaBloqueio() {
           {intl.formatMessage(messages.texto)}
         </p>
 
+        <div className="licenca-bloqueio__maquina">
+          <span className="licenca-bloqueio__maquina-rotulo">
+            {intl.formatMessage(messages.codigoRotulo)}
+          </span>
+          <div className="licenca-bloqueio__maquina-linha">
+            <code>{licencaStore.codigoComputador || '—'}</code>
+            <button
+              type="button"
+              className="licenca-bloqueio__copiar"
+              disabled={!licencaStore.codigoComputador}
+              onClick={copiarCodigo}
+            >
+              {copiado
+                ? intl.formatMessage(messages.copiado)
+                : intl.formatMessage(messages.copiar)}
+            </button>
+          </div>
+          <span className="licenca-bloqueio__maquina-ajuda">
+            {intl.formatMessage(messages.codigoAjuda)}
+          </span>
+        </div>
+
         <label className="licenca-bloqueio__campo" htmlFor="licenca-chave">
           <span>{intl.formatMessage(messages.campo)}</span>
           <input
@@ -120,7 +173,9 @@ const LicencaBloqueio = observer(function LicencaBloqueio() {
               ? intl.formatMessage(messages.erroAssinatura)
               : erro === 'expirada'
                 ? intl.formatMessage(messages.erroExpirada)
-                : intl.formatMessage(messages.erroFormato)}
+                : erro === 'maquina'
+                  ? intl.formatMessage(messages.erroMaquina)
+                  : intl.formatMessage(messages.erroFormato)}
           </p>
         )}
 

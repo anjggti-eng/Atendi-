@@ -2,6 +2,7 @@ import { observer } from 'mobx-react';
 import { useEffect, useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 
+import { copiarTexto } from '../../../features/licenca/copiar';
 import { licencaStore } from '../../../features/licenca/licenca';
 
 const messages = defineMessages({
@@ -91,6 +92,28 @@ const messages = defineMessages({
     id: 'licenca.bloqueio.erroExpirada',
     defaultMessage: 'Esta licença já expirou. Renove o plano para continuar.',
   },
+  erroMaquina: {
+    id: 'licenca.bloqueio.erroMaquina',
+    defaultMessage:
+      'Esta licença foi emitida para outro computador. Peça uma chave usando o código acima.',
+  },
+  codigoRotulo: {
+    id: 'licenca.bloqueio.codigoRotulo',
+    defaultMessage: 'Código deste computador',
+  },
+  codigoAjuda: {
+    id: 'licenca.bloqueio.codigoAjuda',
+    defaultMessage:
+      'Envie este código ao suporte junto com o comprovante para receber a chave deste PC.',
+  },
+  copiar: {
+    id: 'licenca.bloqueio.copiar',
+    defaultMessage: 'Copiar',
+  },
+  copiado: {
+    id: 'licenca.bloqueio.copiado',
+    defaultMessage: 'Copiado!',
+  },
 });
 
 const rotuloPlano = (plano: string): string => {
@@ -111,6 +134,7 @@ const LicencaPanel = observer(function LicencaPanel() {
   const [chave, setChave] = useState('');
   const [verificando, setVerificando] = useState(false);
   const [sucesso, setSucesso] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
   // Recalcula ao abrir a aba (o app pode ter ficado aberto além do trial).
   useEffect(() => {
@@ -118,6 +142,13 @@ const LicencaPanel = observer(function LicencaPanel() {
   }, []);
 
   const { estado, erroAtivacao: erro } = licencaStore;
+
+  const copiarCodigo = async () => {
+    const ok = await copiarTexto(licencaStore.codigoComputador);
+    if (!ok) return;
+    setCopiado(true);
+    window.setTimeout(() => setCopiado(false), 2000);
+  };
 
   const ativar = () => {
     if (!chave.trim() || verificando) return;
@@ -197,6 +228,28 @@ const LicencaPanel = observer(function LicencaPanel() {
             )}
           </div>
 
+          <div className="licenca-painel__card licenca-painel__maquina">
+            <div className="licenca-painel__maquina-texto">
+              <span className="licenca-painel__maquina-rotulo">
+                {intl.formatMessage(messages.codigoRotulo)}
+              </span>
+              <code>{licencaStore.codigoComputador || '—'}</code>
+              <span className="licenca-painel__maquina-ajuda">
+                {intl.formatMessage(messages.codigoAjuda)}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="licenca-painel__copiar"
+              disabled={!licencaStore.codigoComputador}
+              onClick={copiarCodigo}
+            >
+              {copiado
+                ? intl.formatMessage(messages.copiado)
+                : intl.formatMessage(messages.copiar)}
+            </button>
+          </div>
+
           <div className="licenca-painel__card">
             <label
               className="licenca-painel__campo"
@@ -227,7 +280,9 @@ const LicencaPanel = observer(function LicencaPanel() {
                   ? intl.formatMessage(messages.erroAssinatura)
                   : erro === 'expirada'
                     ? intl.formatMessage(messages.erroExpirada)
-                    : intl.formatMessage(messages.erroFormato)}
+                    : erro === 'maquina'
+                      ? intl.formatMessage(messages.erroMaquina)
+                      : intl.formatMessage(messages.erroFormato)}
               </p>
             )}
 

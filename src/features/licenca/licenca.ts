@@ -20,6 +20,7 @@ import { createPublicKey, verify } from 'node:crypto';
 import { makeAutoObservable } from 'mobx';
 
 import { CHAVE_PUBLICA_LICENCA } from './chave-publica';
+import { codigoMaquina, normalizarCodigo } from './maquina';
 
 const KEY_PRIMEIRO_USO = 'ateendi.licenca.primeiroUso';
 const KEY_CHAVE = 'ateendi.licenca.chave';
@@ -33,6 +34,7 @@ export type EstadoLicenca = 'trial' | 'ativa' | 'bloqueada';
 export type MotivoErro =
   | 'formato' // não é uma chave ATP1
   | 'assinatura' // assinatura inválida (chave forjada/corrompida)
+  | 'maquina' // licença emitida para outro computador
   | 'expirada'; // chave válida, mas o plano já venceu
 
 interface CargaLicenca {
@@ -41,6 +43,8 @@ interface CargaLicenca {
   plano: string;
   emitido: string;
   expira: string;
+  /** Código do computador (opcional: chaves antigas não têm amarração). */
+  maquina?: string;
 }
 
 type Resultado =
@@ -116,6 +120,16 @@ export function validarChave(bruta: string): Resultado {
   if (Number.isNaN(Date.parse(carga.expira))) {
     return { ok: false, motivo: 'formato' };
   }
+
+  // Amarração ao computador: só vale se o código do payload é o desta máquina.
+  // Chaves antigas (sem `maquina`) continuam valendo em qualquer PC.
+  if (
+    carga.maquina &&
+    normalizarCodigo(carga.maquina) !== normalizarCodigo(codigoMaquina())
+  ) {
+    return { ok: false, motivo: 'maquina' };
+  }
+
   if (Date.parse(carga.expira) <= relogioConfiavel()) {
     return { ok: false, motivo: 'expirada' };
   }
@@ -139,9 +153,23 @@ class LicencaStore {
   /** Milissegundos restantes do trial (só informativo; sem UI no trial). */
   restanteTrialMs = 0;
 
+  private codigoCache: string | null = null;
+
   constructor() {
     makeAutoObservable(this);
     this.avaliar();
+  }
+
+  /** Código deste computador (calculado na primeira leitura). */
+  get codigoComputador(): string {
+    if (this.codigoCache === null) {
+      try {
+        this.codigoCache = codigoMaquina();
+      } catch {
+        this.codigoCache = '';
+      }
+    }
+    return this.codigoCache;
   }
 
   /** Recalcula o estado (trial / ativa / bloqueada). */

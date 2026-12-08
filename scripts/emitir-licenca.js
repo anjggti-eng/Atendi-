@@ -8,8 +8,13 @@
 //   node scripts/emitir-licenca.js --cliente "Cliente Ltda" --plano 6meses
 //   node scripts/emitir-licenca.js --cliente "João" --plano 1mes
 //   node scripts/emitir-licenca.js --cliente "X" --plano 1ano --dias 400
+//   node scripts/emitir-licenca.js --cliente "X" --plano 1ano --maquina ABCD-EFGH-JKLM-NPQR
 //
-// Emitir em lote (um cliente por linha: cliente;plano[;dias]):
+// Amarração ao computador: o cliente vê o código em Configurações → Licença
+// (ou na tela de bloqueio) e envia para você; passe em --maquina para que a
+// chave só funcione naquele PC. Sem --maquina, a chave vale em qualquer PC.
+//
+// Emitir em lote (um cliente por linha: cliente;plano[;dias[;maquina]]):
 //   node scripts/emitir-licenca.js --lote clientes.csv
 //
 // Ver o que já foi emitido:
@@ -17,7 +22,8 @@
 //
 // Planos: 1mes (30 dias), 6meses (180 dias), 1ano (365 dias).
 // Toda licença emitida é registrada em scripts/chaves/licencas.csv
-// (gitignored), com cliente, plano, validade e chave — é o seu "livro caixa".
+// (gitignored), com cliente, plano, validade, computador e chave — é o seu
+// "livro caixa".
 //
 // A chave privada fica em scripts/chaves/licenca.ed25519.pem e NUNCA vai
 // para o git nem para o instalador. Sem ela ninguém forja uma licença.
@@ -42,7 +48,7 @@ const DIR_CHAVES = path.join(__dirname, 'chaves');
 const CAMINHO_PRIV = path.join(DIR_CHAVES, 'licenca.ed25519.pem');
 const CAMINHO_PUB = path.join(DIR_CHAVES, 'licenca.ed25519.pub.pem');
 const CAMINHO_REGISTRO = path.join(DIR_CHAVES, 'licencas.csv');
-const CABECALHO_REGISTRO = 'emitido;cliente;plano;dias;expira;chave';
+const CABECALHO_REGISTRO = 'emitido;cliente;plano;dias;maquina;expira;chave';
 
 const PLANOS = {
   '1mes': 30,
@@ -77,13 +83,27 @@ function carregarOuGerarChaves() {
   return { priv, pub, nova: true };
 }
 
+/** Normaliza o código do computador (maiúsculas, sem separadores). */
+function normalizarCodigo(codigo) {
+  return String(codigo ?? '')
+    .replaceAll(/[^0-9A-Za-z]/g, '')
+    .toUpperCase();
+}
+
 /** Assina uma licença e devolve os dados prontos para exibir/registrar. */
-function emitirLicenca({ cliente, plano, diasPersonalizados }) {
+function emitirLicenca({ cliente, plano, diasPersonalizados, maquina }) {
   if (!cliente || !cliente.trim()) {
     throw new Error('Informe o nome do cliente.');
   }
   if (!plano || !PLANOS[plano]) {
     throw new Error(`Plano inválido. Use: ${Object.keys(PLANOS).join(', ')}.`);
+  }
+
+  const codigo = normalizarCodigo(maquina);
+  if (maquina && codigo.length !== 16) {
+    throw new Error(
+      'Código do computador inválido: são 16 caracteres, no formato XXXX-XXXX-XXXX-XXXX.',
+    );
   }
 
   const dias =
@@ -103,6 +123,7 @@ function emitirLicenca({ cliente, plano, diasPersonalizados }) {
     plano,
     emitido: agora.toISOString(),
     expira: expira.toISOString(),
+    ...(codigo ? { maquina: codigo } : {}),
   };
 
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString(
@@ -123,6 +144,7 @@ function emitirLicenca({ cliente, plano, diasPersonalizados }) {
     cliente: payload.cliente,
     plano,
     dias,
+    maquina: codigo,
     emitido: agora,
     expira,
     chave: `ATP1.${payloadB64}.${assinatura.toString('base64url')}`,
@@ -137,6 +159,7 @@ function registrar(licenca) {
     seguro(licenca.cliente),
     seguro(licenca.plano),
     licenca.dias,
+    licenca.maquina || '',
     licenca.expira.toISOString(),
     seguro(licenca.chave),
   ].join(';');
@@ -153,6 +176,9 @@ function imprimirLicenca(licenca) {
   console.log(`     Cliente : ${licenca.cliente}`);
   console.log(`     Plano   : ${licenca.plano} (${licenca.dias} dias)`);
   console.log(`     Expira  : ${licenca.expira.toLocaleString('pt-BR')}`);
+  console.log(
+    `     Comput. : ${licenca.maquina ? licenca.maquina : 'sem amarração (vale em qualquer PC)'}`,
+  );
   console.log(`\n     Chave:\n\n     ${licenca.chave}\n`);
 }
 
@@ -176,9 +202,16 @@ function lerRegistro() {
     .filter(linha => linha.trim())
     .slice(1)
     .map(linha => {
-      const [emitido, cliente, plano, dias, expira, chave] = linha.split(';');
-      return { emitido, cliente, plano, dias, expira, chave };
+      const [emitido, cliente, plano, dias, maquina, expira, chave] =
+        linha.split(';');
+      return { emitido, cliente, plano, dias, maquina, expira, chave };
     });
+}
+
+function formatarMaquina(codigo) {
+  const limpo = normalizarCodigo(codigo);
+  if (limpo.length !== 16) return codigo || '';
+  return (limpo.match(/.{4}/g) ?? [limpo]).join('-');
 }
 
 function listar() {
@@ -197,16 +230,17 @@ function listar() {
     const validade = Number.isFinite(expiraEm)
       ? new Date(expiraEm).toLocaleDateString('pt-BR')
       : '?';
+    const maquina = r.maquina ? formatarMaquina(r.maquina) : 'sem amarração';
     console.log(
       `  ${status.padEnd(9)} ${String(r.cliente).padEnd(24)} ${String(
         r.plano,
-      ).padEnd(8)} até ${validade}`,
+      ).padEnd(8)} até ${validade}  ·  ${maquina}`,
     );
   }
   console.log(`\n  Registro: ${CAMINHO_REGISTRO}\n`);
 }
 
-/** Lê um CSV de clientes (cliente;plano[;dias]) e emite cada linha. */
+/** Lê um CSV de clientes (cliente;plano[;dias[;maquina]]) e emite cada linha. */
 function emitirEmLote(caminho) {
   const absoluto = path.resolve(caminho);
   if (!fs.existsSync(absoluto)) {
@@ -231,11 +265,19 @@ function emitirEmLote(caminho) {
       continue;
     }
 
-    const licenca = emitirLicenca({
-      cliente: campos[0],
-      plano,
-      diasPersonalizados: campos[2],
-    });
+    let licenca;
+    try {
+      licenca = emitirLicenca({
+        cliente: campos[0],
+        plano,
+        diasPersonalizados: campos[2],
+        maquina: campos[3],
+      });
+    } catch (error) {
+      console.log(`  ⚠ Ignorado "${linha}": ${error.message}`);
+      continue;
+    }
+
     registrar(licenca);
     licencas.push(licenca);
     console.log(`  • ${licenca.cliente} — ${plano} — ${licenca.chave}`);
@@ -250,12 +292,13 @@ function emitirEmLote(caminho) {
 function lerArgs() {
   const args = process.argv.slice(2);
   const out = {};
-  for (let i = 0; i < args.length; i += 2) {
-    const chave = args[i];
-    if (!chave?.startsWith('--')) continue;
-    const nome = chave.replace(/^--/, '');
+  for (let i = 0; i < args.length; i += 1) {
+    const atual = args[i];
+    if (!atual?.startsWith('--')) continue;
+
+    const nome = atual.slice(2);
     const proximo = args[i + 1];
-    if (!proximo || proximo.startsWith('--')) {
+    if (proximo === undefined || proximo.startsWith('--')) {
       out[nome] = true;
     } else {
       out[nome] = proximo;
@@ -270,9 +313,13 @@ function imprimirAjuda() {
   Emissor de licenças do Ateendi+
 
   Interativo (recomendado):  node scripts/emitir-licenca.js
-  Uma licença:               node scripts/emitir-licenca.js --cliente "Nome" --plano 1mes|6meses|1ano [--dias N]
+  Uma licença:               node scripts/emitir-licenca.js --cliente "Nome" --plano 1mes|6meses|1ano [--dias N] [--maquina XXXX-XXXX-XXXX-XXXX]
   Lote (CSV):                node scripts/emitir-licenca.js --lote clientes.csv
   Ver emitidas:              node scripts/emitir-licenca.js --listar
+
+  O código do computador aparece no próprio app, em Configurações → Licença.
+  Com ele a chave só funciona naquele PC. Sem ele (ou sem --maquina), a chave
+  vale em qualquer computador.
   `);
 }
 
@@ -350,11 +397,17 @@ async function modoInterativo() {
       );
       const dias = (respostaDias ?? '').trim();
 
+      const respostaMaquina = await leitor.perguntar(
+        '  Código do computador XXXX-XXXX-XXXX-XXXX (Enter para não amarrar): ',
+      );
+      const maquina = (respostaMaquina ?? '').trim();
+
       try {
         const licenca = emitirLicenca({
           cliente,
           plano,
           diasPersonalizados: dias,
+          maquina,
         });
         registrar(licenca);
         imprimirAvisoChaves();
@@ -395,6 +448,7 @@ async function main() {
         cliente: String(args.cliente),
         plano: String(args.plano ?? '1mes'),
         diasPersonalizados: args.dias,
+        maquina: args.maquina,
       });
       registrar(licenca);
       imprimirAvisoChaves();
