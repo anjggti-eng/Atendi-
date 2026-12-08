@@ -27,6 +27,7 @@ import EditServiceScreen from './containers/settings/EditServiceScreen';
 import EditSettingsScreen from './containers/settings/EditSettingsScreen';
 import EditUserScreen from './containers/settings/EditUserScreen';
 import InviteSettingsScreen from './containers/settings/InviteScreen';
+import LicencaScreen from './containers/settings/LicencaScreen';
 import RecipesScreen from './containers/settings/RecipesScreen';
 import ReleaseNotesScreen from './containers/settings/ReleaseNotesScreen';
 import ReleaseNotesWindow from './containers/settings/ReleaseNotesWindow';
@@ -188,6 +189,11 @@ class FerdiumRoutes extends Component<IProps> {
                 path="/settings/atendimento"
                 // @ts-expect-error Fix me
                 element={<AtendimentoScreen {...this.props} />}
+              />
+              <Route
+                path="/settings/licenca"
+                // @ts-expect-error Fix me
+                element={<LicencaScreen {...this.props} />}
               />
               <Route
                 path="/settings/support"

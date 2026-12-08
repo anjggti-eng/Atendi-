@@ -47,6 +47,10 @@ const messages = defineMessages({
     id: 'settings.navigation.atendimento',
     defaultMessage: 'Atendimento',
   },
+  licenca: {
+    id: 'settings.navigation.licenca',
+    defaultMessage: 'Licença',
+  },
   logout: {
     id: 'settings.navigation.logout',
     defaultMessage: 'Logout',
@@ -190,6 +194,16 @@ class SettingsNavigation extends Component<IProps> {
           }
         >
           {intl.formatMessage(messages.atendimento)}
+        </NavLink>
+        <NavLink
+          to="/settings/licenca"
+          className={({ isActive }) =>
+            isActive
+              ? 'settings-navigation__link is-active'
+              : 'settings-navigation__link'
+          }
+        >
+          {intl.formatMessage(messages.licenca)}
         </NavLink>
         <NavLink
           to="/settings/support"
