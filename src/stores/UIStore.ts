@@ -6,7 +6,7 @@ import tinycolor from 'tinycolor2';
 import type { Stores } from '../@types/stores.types';
 import type { Actions } from '../actions/lib/actions';
 import type { ApiInterface } from '../api';
-import { DEFAULT_ACCENT_COLOR } from '../config';
+import { DEFAULT_ACCENT_COLOR, normalizeAccentColor } from '../config';
 import { type Theme, ThemeType, theme } from '../themes';
 import TypedStore from './lib/TypedStore';
 
@@ -97,7 +97,7 @@ export default class UIStore extends TypedStore {
         ? ThemeType.dark
         : ThemeType.default;
     const { accentColor } = this.stores.settings.app;
-    return theme(themeId, accentColor);
+    return theme(themeId, normalizeAccentColor(accentColor));
   }
 
   @computed get muiTheme() {
@@ -107,8 +107,8 @@ export default class UIStore extends TypedStore {
       palette: {
         mode: darkMode ? 'dark' : 'light',
         primary: {
-          main: tinycolor(accentColor).isValid()
-            ? accentColor
+          main: tinycolor(normalizeAccentColor(accentColor)).isValid()
+            ? normalizeAccentColor(accentColor)
             : DEFAULT_ACCENT_COLOR,
         },
       },
@@ -141,11 +141,8 @@ export default class UIStore extends TypedStore {
 
   // Reactions
   _setupThemeInDOM(): void {
-    if (this.isDarkThemeActive) {
-      document.body.classList.add('theme__dark');
-    } else {
-      document.body.classList.remove('theme__dark');
-    }
+    document.body.classList.toggle('theme__dark', this.isDarkThemeActive);
+    document.body.classList.toggle('theme__light', !this.isDarkThemeActive);
   }
 
   _setupModeInDOM(): void {

@@ -25,9 +25,7 @@
 @use './features.scss';
 @use './capture-sources.scss';
 
-// Ateendi+ glassmorphism — must come last so equal-specificity overrides win
-@use './glass.scss';
-
+// Ateendi+ glassmorphism — imported last so equal-specificity overrides win
 // form
 @use './input.scss';
 @use './radio.scss';
@@ -41,3 +39,6 @@
 // Atendimento (FAQ + qualificacao de atendimento)
 @use './atendimento.scss';
 @use './licenca.scss';
+
+// Ateendi+ graphite glass — truly last so equal-specificity overrides win
+@use './glass.scss';

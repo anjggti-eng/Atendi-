@@ -37,6 +37,7 @@
     "compile": "formatjs compile \"temp.json\" --out-file src/i18n/locales/en-US.json",
     "manage-translations": "pnpm extract && pnpm compile && rimraf temp.json",
     "build": "preval-build-info-cli && node esbuild.mjs && node ./node_modules/electron-builder/cli.js",
+    "site": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-site.ps1",
     "contributors": "all-contributors",
     "reformat-files": "prettier --ignore-path .eslintignore --write --cache \"**/*.{js,jsx,mjs,ts,tsx,scss}\"",
     "prepare-code": "pnpm typecheck && pnpm lint:fix && pnpm biome:check:fix && pnpm reformat-files && pnpm manage-translations",

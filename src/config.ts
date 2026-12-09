@@ -5,7 +5,22 @@ import { defineMessages } from 'react-intl';
 
 import { shiftKey } from './environment';
 
-export const DEFAULT_ACCENT_COLOR = '#7367F0';
+export const DEFAULT_ACCENT_COLOR = '#8FA0B4';
+
+/** Cores de destaque do tema antigo (violeta). Perfis que nunca escolheram
+ *  outra cor passam a usar o grafite por padrão, sem quebrar quem definiu
+ *  uma cor personalizada de verdade. */
+export const LEGACY_ACCENT_COLORS = ['#7367f0', '#7266f0'];
+
+export const normalizeAccentColor = (accentColor?: string): string => {
+  if (!accentColor) {
+    return DEFAULT_ACCENT_COLOR;
+  }
+
+  return LEGACY_ACCENT_COLORS.includes(accentColor.toLowerCase())
+    ? DEFAULT_ACCENT_COLOR
+    : accentColor;
+};
 
 export const CHECK_INTERVAL = ms('1h'); // How often should we perform checks
 
@@ -592,7 +607,7 @@ export const DEFAULT_APP_SETTINGS = {
   enableSpellchecking: true,
   enableTranslator: false,
   spellcheckerLanguage: 'en-us',
-  darkMode: false,
+  darkMode: true,
   navigationBarManualActive: false,
   webviewPaddingSize: WEBVIEW_PADDING_SIZE_DEFAULT,
   serviceWebviewBorderRadius: SERVICE_WEBVIEW_BORDER_RADIUS_DEFAULT,
@@ -625,7 +640,7 @@ export const DEFAULT_APP_SETTINGS = {
   universalDarkMode: true,
   userAgentPref: '',
   downloadFolderPath: '',
-  adaptableDarkMode: true,
+  adaptableDarkMode: false,
   accentColor: DEFAULT_ACCENT_COLOR,
   progressbarAccentColor: DEFAULT_ACCENT_COLOR,
   serviceRibbonWidth: 68,

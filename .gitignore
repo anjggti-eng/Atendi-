@@ -396,3 +396,9 @@ __pycache__/
 
 ### Ateendi+ (chave privada de licença — NUNCA versionar) ###
 scripts/chaves/
+
+# site: binarios grandes ficam fora do git (publique no seu dominio/Umbrel)
+/site/downloads/*.exe
+site/downloads/*.zip
+site/downloads/*.blockmap
+site/downloads/latest.yml

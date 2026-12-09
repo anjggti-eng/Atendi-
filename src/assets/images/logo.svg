@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Ateendi+">
   <defs>
-    <linearGradient id="ateendiGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7367F0"/>
-      <stop offset="100%" stop-color="#9B8CF8"/>
+    <linearGradient id="ateendiGrad" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#34383F"/>
+      <stop offset="55%" stop-color="#1A1C20"/>
+      <stop offset="100%" stop-color="#0E0F12"/>
     </linearGradient>
     <linearGradient id="ateendiRim" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>

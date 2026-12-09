@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ateendi+ — atendimento no desktop, sem ruído</title>
+    <meta
+      name="description"
+      content="WhatsApp, Telegram, Gmail, Discord, YouTube e mais em uma única janela. Conecte quantas contas de WhatsApp quiser, responda por FAQ, transfira para humano e use uma licença offline. Baixe para Windows."
+    />
+    <meta name="theme-color" content="#08090b" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ateendi+" />
+    <meta
+      property="og:title"
+      content="Ateendi+ — seus atendimentos em uma janela só"
+    />
+    <meta
+      property="og:description"
+      content="WhatsApp, Telegram, Gmail, Discord, YouTube, Instagram, Slack e mais no mesmo lugar. Conecte quantas contas de WhatsApp quiser, com respostas por FAQ, transbordo humano e licença offline. 7 dias grátis para Windows."
+    />
+    <meta property="og:image" content="assets/atendimento-faq.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js" defer></script>
+    <script src="downloads.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <div class="backdrop" aria-hidden="true">
+      <span class="backdrop__bloom backdrop__bloom--a"></span>
+      <span class="backdrop__bloom backdrop__bloom--b"></span>
+      <span class="backdrop__bloom backdrop__bloom--c"></span>
+      <span class="backdrop__grain"></span>
+    </div>
+
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="#topo" aria-label="Ateendi+, início">
+          <span class="brand__mark">A+</span>
+          <span class="brand__name">Ateendi<span>+</span></span>
+        </a>
+
+        <nav class="nav__links" id="menu" aria-label="Navegação principal">
+          <a href="#recursos">Recursos</a>
+          <a href="#plataformas">Plataformas</a>
+          <a href="#por-dentro">Por dentro</a>
+          <a href="#licenca">Licença</a>
+          <a href="#download">Download</a>
+        </nav>
+
+        <a class="btn btn--light btn--small nav__cta" href="#download">
+          Baixar para Windows
+        </a>
+
+        <button
+          class="nav__toggle"
+          type="button"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="menu"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero" id="topo">
+        <div class="wrap hero__grid">
+          <div class="hero__copy reveal">
+            <p class="eyebrow">
+              <span class="eyebrow__dot"></span>
+              Windows 10/11 · versão <span data-version>7.2.4</span>
+            </p>
+
+            <h1>
+              Seus atendimentos,<br />
+              <em>em uma janela só.</em>
+            </h1>
+
+            <p class="lead">
+              WhatsApp, Telegram, Gmail, Discord, YouTube e muito mais no mesmo
+              lugar. Conecte quantas contas de WhatsApp quiser — com FAQ local e
+              transbordo para uma pessoa de verdade.
+            </p>
+
+            <div class="actions">
+              <a class="btn btn--light" href="#download">
+                Baixar grátis
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M10 3v10m0 0 4-4m-4 4-4-4M4 16h12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+              <a class="btn btn--ghost" href="#por-dentro">Ver por dentro</a>
+            </div>
+
+            <ul class="meta">
+              <li>WhatsApp ilimitado</li>
+              <li>7 dias grátis</li>
+              <li>Sem cadastro</li>
+              <li>Licença offline</li>
+            </ul>
+          </div>
+
+          <div class="hero__visual reveal" data-delay="1">
+            <div class="glow" aria-hidden="true"></div>
+
+            <figure class="window window--hero">
+              <div class="window__bar">
+                <span class="window__dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <span class="window__title">Ateendi+ · Atendimento</span>
+                <span class="window__live">ao vivo</span>
+              </div>
+              <img
+                src="assets/atendimento-faq.png"
+                width="1209"
+                height="891"
+                alt="Tela de atendimento do Ateendi+ com a base de FAQ aberta"
+                loading="eager"
+              />
+            </figure>
+
+            <span class="float float--a">Base de FAQ local</span>
+            <span class="float float--b">7 dias grátis</span>
+          </div>
+        </div>
+
+        <div class="wrap hero__strip reveal" data-delay="2">
+          <p>Um app. Todos os serviços. WhatsApp ilimitado.</p>
+          <div class="hero__strip-line" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="section" id="plataformas">
+        <div class="wrap">
+          <div class="section__head reveal">
+            <p class="eyebrow">Plataformas</p>
+            <h2>Mais serviços, uma janela.</h2>
+            <p>
+              WhatsApp, Telegram, Gmail, Discord e YouTube já vêm prontos.
+              Instagram, Messenger, Slack, Teams, Outlook, LinkedIn e X podem
+              ser adicionados como serviço — e qualquer outro site também. O
+              WhatsApp pode se repetir quantas vezes você precisar.
+            </p>
+          </div>
+
+          <ul class="platforms reveal" data-delay="1">
+            <li class="platform platform--whatsapp">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">WhatsApp</span>
+              <span class="platform__note">quantas contas quiser</span>
+            </li>
+
+            <li class="platform platform--telegram">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0Zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635Z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Telegram</span>
+              <span class="platform__note">chats e canais</span>
+            </li>
+
+            <li class="platform platform--gmail">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                    d="M3 6.5h18v12H3zM3 7l9 6.6L21 7"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Gmail</span>
+              <span class="platform__note">caixas e etiquetas</span>
+            </li>
+
+            <li class="platform platform--discord">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Discord</span>
+              <span class="platform__note">servidores e DMs</span>
+            </li>
+
+            <li class="platform platform--youtube">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81ZM9.55 15.57V8.43L15.82 12l-6.27 3.57Z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">YouTube</span>
+              <span class="platform__note">vídeos e comentários</span>
+            </li>
+
+            <li class="platform platform--instagram">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Instagram</span>
+              <span class="platform__note">DMs e comentários</span>
+            </li>
+
+            <li class="platform platform--messenger">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M12 0C5.24 0 0 4.952 0 11.64c0 3.499 1.434 6.521 3.769 8.61a.96.96 0 0 1 .323.683l.065 2.135a.96.96 0 0 0 1.347.85l2.381-1.053a.96.96 0 0 1 .641-.046A13 13 0 0 0 12 23.28c6.76 0 12-4.952 12-11.64S18.76 0 12 0m6.806 7.44c.522-.03.971.567.63 1.094l-4.178 6.457a.707.707 0 0 1-.977.208l-3.87-2.504a.44.44 0 0 0-.49.007l-4.363 3.01c-.637.438-1.415-.317-.995-.966l4.179-6.457a.706.706 0 0 1 .977-.21l3.87 2.505c.15.097.344.094.491-.007l4.362-3.008a.7.7 0 0 1 .364-.13"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Messenger</span>
+              <span class="platform__note">conversas do Facebook</span>
+            </li>
+
+            <li class="platform platform--slack">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Slack</span>
+              <span class="platform__note">equipes e canais</span>
+            </li>
+
+            <li class="platform platform--teams">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M20.625 8.127q-.55 0-1.025-.205-.475-.205-.832-.563-.358-.357-.563-.832Q18 6.053 18 5.502q0-.54.205-1.02t.563-.837q.357-.358.832-.563.474-.205 1.025-.205.54 0 1.02.205t.837.563q.358.357.563.837.205.48.205 1.02 0 .55-.205 1.025-.205.475-.563.832-.357.358-.837.563-.48.205-1.02.205zm0-3.75q-.469 0-.797.328-.328.328-.328.797 0 .469.328.797.328.328.797.328.469 0 .797-.328.328-.328.328-.797 0-.469-.328-.797-.328-.328-.797-.328zM24 10.002v5.578q0 .774-.293 1.46-.293.685-.803 1.194-.51.51-1.195.803-.686.293-1.459.293-.445 0-.908-.105-.463-.106-.85-.329-.293.95-.855 1.729-.563.78-1.319 1.336-.756.557-1.67.861-.914.305-1.898.305-1.148 0-2.162-.398-1.014-.399-1.805-1.102-.79-.703-1.312-1.664t-.674-2.086h-5.8q-.411 0-.704-.293T0 16.881V6.873q0-.41.293-.703t.703-.293h8.59q-.34-.715-.34-1.5 0-.727.275-1.365.276-.639.75-1.114.475-.474 1.114-.75.638-.275 1.365-.275t1.365.275q.639.276 1.114.75.474.475.75 1.114.275.638.275 1.365t-.275 1.365q-.276.639-.75 1.113-.475.475-1.114.75-.638.276-1.365.276-.188 0-.375-.024-.188-.023-.375-.058v1.078h10.875q.469 0 .797.328.328.328.328.797zM12.75 2.373q-.41 0-.78.158-.368.158-.638.434-.27.275-.428.639-.158.363-.158.773 0 .41.158.78.159.368.428.638.27.27.639.428.369.158.779.158.41 0 .773-.158.364-.159.64-.428.274-.27.433-.639.158-.369.158-.779 0-.41-.158-.773-.159-.364-.434-.64-.275-.275-.639-.433-.363-.158-.773-.158zM6.937 9.814h2.25V7.94H2.814v1.875h2.25v6h1.875zm10.313 7.313v-6.75H12v6.504q0 .41-.293.703t-.703.293H8.309q.152.809.556 1.5.405.691.985 1.19.58.497 1.318.779.738.281 1.582.281.926 0 1.746-.352.82-.351 1.436-.966.615-.616.966-1.43.352-.815.352-1.752zm5.25-1.547v-5.203h-3.75v6.855q.305.305.691.452.387.146.809.146.469 0 .879-.176.41-.175.715-.48.304-.305.48-.715t.176-.879Z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Teams</span>
+              <span class="platform__note">times e reuniões</span>
+            </li>
+
+            <li class="platform platform--outlook">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M7.88 12.04q0 .45-.11.87-.1.41-.33.74-.22.33-.58.52-.37.2-.87.2t-.85-.2q-.35-.21-.57-.55-.22-.33-.33-.75-.1-.42-.1-.86t.1-.87q.1-.43.34-.76.22-.34.59-.54.36-.2.87-.2t.86.2q.35.21.57.55.22.34.31.77.1.43.1.88zM24 12v9.38q0 .46-.33.8-.33.32-.8.32H7.13q-.46 0-.8-.33-.32-.33-.32-.8V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h6.5V2.55q0-.44.3-.75.3-.3.75-.3h12.9q.44 0 .75.3.3.3.3.75V10.85l1.24.72h.01q.1.07.18.18.07.12.07.25zm-6-8.25v3h3v-3zm0 4.5v3h3v-3zm0 4.5v1.83l3.05-1.83zm-5.25-9v3h3.75v-3zm0 4.5v3h3.75v-3zm0 4.5v2.03l2.41 1.5 1.34-.8v-2.73zM9 3.75V6h2l.13.01.12.04v-2.3zM5.98 15.98q.9 0 1.6-.3.7-.32 1.19-.86.48-.55.73-1.28.25-.74.25-1.61 0-.83-.25-1.55-.24-.71-.71-1.24t-1.15-.83q-.68-.3-1.55-.3-.92 0-1.64.3-.71.3-1.2.85-.5.54-.75 1.3-.25.74-.25 1.63 0 .85.26 1.56.26.72.74 1.23.48.52 1.17.81.69.3 1.56.3zM7.5 21h12.39L12 16.08V17q0 .41-.3.7-.29.3-.7.3H7.5zm15-.13v-7.24l-5.9 3.54Z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">Outlook</span>
+              <span class="platform__note">e-mail e calendário</span>
+            </li>
+
+            <li class="platform platform--linkedin">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">LinkedIn</span>
+              <span class="platform__note">mensagens e vagas</span>
+            </li>
+
+            <li class="platform platform--x">
+              <span class="platform__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    fill="currentColor"
+                    d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"
+                  />
+                </svg>
+              </span>
+              <span class="platform__name">X</span>
+              <span class="platform__note">timeline e DMs</span>
+            </li>
+          </ul>
+
+          <aside class="spotlight reveal">
+            <span class="spotlight__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  fill="currentColor"
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"
+                />
+              </svg>
+            </span>
+
+            <div class="spotlight__copy">
+              <p class="eyebrow">WhatsApp sem limite</p>
+              <h3>Conecte quantas contas de WhatsApp quiser.</h3>
+              <p>
+                Pessoal, business, atendimento, equipe ou um número por unidade:
+                cada conta abre em uma sessão separada, na mesma janela. Todas
+                ao mesmo tempo, sem trocar de aplicativo e sem sair da conta.
+              </p>
+            </div>
+
+            <span class="spotlight__badge">ilimitado</span>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="recursos">
+        <div class="wrap">
+          <div class="section__head reveal">
+            <p class="eyebrow">Recursos</p>
+            <h2>Feito para quem atende.</h2>
+            <p>
+              Nada de painel genérico com mil botões. Cada peça existe para
+              responder mais rápido sem perder o toque humano.
+            </p>
+          </div>
+
+          <div class="features">
+            <article class="feature reveal">
+              <span class="feature__num">01</span>
+              <h3>Respostas que saem sozinhas</h3>
+              <p>
+                Gatilho, menu e base de FAQ por palavras-chave. O atendimento
+                começa na hora, mesmo quando você não está olhando.
+              </p>
+            </article>
+
+            <article class="feature reveal" data-delay="1">
+              <span class="feature__num">02</span>
+              <h3>Transbordo no momento certo</h3>
+              <p>
+                Reclamação crítica, urgência ou assunto fora do escopo vão
+                direto para uma pessoa — com o contexto da conversa.
+              </p>
+            </article>
+
+            <article class="feature reveal" data-delay="2">
+              <span class="feature__num">03</span>
+              <h3>Base de FAQ local</h3>
+              <p>
+                Suas respostas, seus termos, seu limiar. Tudo fica na máquina e
+                pode ser editado em segundos, sem depender de nuvem.
+              </p>
+            </article>
+
+            <article class="feature reveal">
+              <span class="feature__num">04</span>
+              <h3>Licença offline</h3>
+              <p>
+                A chave é validada dentro do app. Nada de login, servidor ou
+                consulta remota para liberar o Ateendi+.
+              </p>
+            </article>
+
+            <article class="feature reveal" data-delay="1">
+              <span class="feature__num">05</span>
+              <h3>Pronto para o dia inteiro</h3>
+              <p>
+                Bandeja do sistema, notificações, atalhos e múltiplos serviços
+                abertos ao mesmo tempo, sem abas perdidas.
+              </p>
+            </article>
+
+            <article class="feature reveal" data-delay="2">
+              <span class="feature__num">06</span>
+              <h3>Seu computador, suas conversas</h3>
+              <p>
+                O app não passa suas mensagens por um servidor nosso. O que
+                entra e sai fica entre você e o serviço que você já usa.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--showcase" id="por-dentro">
+        <div class="wrap">
+          <div class="section__head reveal">
+            <p class="eyebrow">Por dentro</p>
+            <h2>Sem maquiagem. É assim que trabalha.</h2>
+            <p>
+              Capturas reais do app: a base de FAQ que responde, o painel de
+              atendimento e a licença que libera o computador.
+            </p>
+          </div>
+
+          <div class="showcase">
+            <figure class="window reveal">
+              <div class="window__bar">
+                <span class="window__dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <span class="window__title">Base de FAQ · atendimento</span>
+                <span class="window__live">local</span>
+              </div>
+              <img
+                src="assets/atendimento-faq.png"
+                width="1209"
+                height="891"
+                loading="lazy"
+                alt="Base de FAQ do Ateendi+ com perguntas, palavras-chave e respostas"
+              />
+            </figure>
+
+            <figure class="window reveal" data-delay="1">
+              <div class="window__bar">
+                <span class="window__dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <span class="window__title">Licença · este computador</span>
+                <span class="window__live">offline</span>
+              </div>
+              <img
+                src="assets/licenca.png"
+                width="1209"
+                height="891"
+                loading="lazy"
+                alt="Tela de licença do Ateendi+ com o código do computador e o campo de ativação"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="como-funciona">
+        <div class="wrap">
+          <div class="section__head reveal">
+            <p class="eyebrow">Como funciona</p>
+            <h2>Do download à primeira resposta.</h2>
+          </div>
+
+          <ol class="steps">
+            <li class="step reveal">
+              <span class="step__num">1</span>
+              <h3>Baixe e instale</h3>
+              <p>
+                Escolha o instalador ou a versão portátil. Windows 10/11, 64
+                bits. Não precisa criar conta.
+              </p>
+            </li>
+            <li class="step reveal" data-delay="1">
+              <span class="step__num">2</span>
+              <h3>Teste por 7 dias</h3>
+              <p>
+                Entre nos seus serviços, monte a base de FAQ e veja o
+                atendimento responder. O teste começa sozinho.
+              </p>
+            </li>
+            <li class="step reveal" data-delay="2">
+              <span class="step__num">3</span>
+              <h3>Ative quando quiser</h3>
+              <p>
+                Envie o código do computador, receba a chave e cole em
+                Configurações → Licença. Vale até a data escolhida.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <div class="wrap">
+          <div class="section__head reveal">
+            <p class="eyebrow">Download</p>
+            <h2>Escolha como instalar.</h2>
+            <p>
+              Todos os arquivos são para
+              <strong>Windows 10/11 · 64 bits</strong>. A mesma versão, três
+              formas de rodar.
+            </p>
+          </div>
+
+          <div class="downloads">
+            <article class="download download--featured reveal">
+              <div class="download__top">
+                <span class="tag tag--light">Recomendado</span>
+                <span class="tag">.exe</span>
+              </div>
+              <h3>Instalador</h3>
+              <p>
+                Instala o Ateendi+ no computador, cria o atalho e mantém as
+                atualizações no lugar certo.
+              </p>
+              <a
+                class="btn btn--light btn--block"
+                data-download="setup"
+                href="downloads/Ateendi-Setup-x64.exe"
+              >
+                Baixar instalador
+              </a>
+              <p class="download__meta">
+                <span data-meta="setup.size">139,5 MB</span> ·
+                <span data-meta="setup.version">7.2.4</span> · x64
+              </p>
+            </article>
+
+            <article class="download reveal" data-delay="1">
+              <div class="download__top">
+                <span class="tag">.exe</span>
+                <span class="tag">sem instalar</span>
+              </div>
+              <h3>Portátil</h3>
+              <p>
+                Um único executável. Roda direto da pasta ou do pendrive, sem
+                passar pelo instalador.
+              </p>
+              <a
+                class="btn btn--ghost btn--block"
+                data-download="portable"
+                href="downloads/Ateendi-Portable-x64.exe"
+              >
+                Baixar portátil
+              </a>
+              <p class="download__meta">
+                <span data-meta="portable.size">139,2 MB</span> ·
+                <span data-meta="portable.version">7.2.4</span> · x64
+              </p>
+            </article>
+
+            <article class="download reveal" data-delay="2">
+              <div class="download__top">
+                <span class="tag">.zip</span>
+                <span class="tag">avançado</span>
+              </div>
+              <h3>Pacote completo</h3>
+              <p>
+                Pasta do app compactada, para instalar em várias máquinas ou
+                guardar uma cópia de segurança.
+              </p>
+              <a
+                class="btn btn--ghost btn--block"
+                data-download="zip"
+                href="downloads/Ateendi-Windows-x64.zip"
+              >
+                Baixar pacote .zip
+              </a>
+              <p class="download__meta">
+                <span data-meta="zip.size">184,8 MB</span> ·
+                <span data-meta="zip.version">7.2.4</span> · x64
+              </p>
+            </article>
+          </div>
+
+          <div class="notes reveal">
+            <div class="note">
+              <h3>Antes de instalar</h3>
+              <p>
+                O Ateendi+ ainda não tem assinatura digital comercial. O Windows
+                pode exibir o aviso do SmartScreen. Clique em
+                <strong>Mais informações</strong> e depois em
+                <strong>Executar assim mesmo</strong>.
+              </p>
+            </div>
+            <div class="note">
+              <h3>Verifique o arquivo</h3>
+              <p>
+                Cada download tem um SHA-256 publicado. Se quiser conferir, abra
+                o arquivo <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>
+                e compare com o seu download.
+              </p>
+            </div>
+            <div class="note">
+              <h3>Requisitos</h3>
+              <p>
+                Windows 10 ou 11, 64 bits · 4 GB de RAM · 500 MB livres ·
+                internet apenas para os serviços conectados.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="licenca">
+        <div class="wrap">
+          <div class="section__head reveal">
+            <p class="eyebrow">Licença</p>
+            <h2>Sete dias para testar. Depois, uma chave.</h2>
+            <p>
+              A chave é vinculada ao computador e validada offline. Sem
+              mensalidade escondida, sem login e sem servidor no meio.
+            </p>
+          </div>
+
+          <div class="plans">
+            <article class="plan reveal">
+              <p class="plan__name">1 mês</p>
+              <p class="plan__price" data-price="1">Sob consulta</p>
+              <p class="plan__note">para experimentar sem pressa</p>
+              <ul>
+                <li>30 dias de licença</li>
+                <li>1 computador</li>
+                <li>Atualizações da versão</li>
+              </ul>
+            </article>
+
+            <article class="plan reveal" data-delay="1">
+              <p class="plan__name">6 meses</p>
+              <p class="plan__price" data-price="6">Sob consulta</p>
+              <p class="plan__note">o meio-termo mais escolhido</p>
+              <ul>
+                <li>180 dias de licença</li>
+                <li>1 computador</li>
+                <li>Atualizações da versão</li>
+              </ul>
+            </article>
+
+            <article class="plan plan--highlight reveal" data-delay="2">
+              <span class="tag tag--light">Melhor valor</span>
+              <p class="plan__name">1 ano</p>
+              <p class="plan__price" data-price="12">Sob consulta</p>
+              <p class="plan__note">o período com melhor custo</p>
+              <ul>
+                <li>365 dias de licença</li>
+                <li>1 computador</li>
+                <li>Atualizações da versão</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="license-note reveal">
+            <div>
+              <h3>Como a chave chega</h3>
+              <p>
+                Depois da compra, envie o
+                <strong>código deste computador</strong>
+                (Configurações → Licença → Copiar). A chave volta pelo mesmo
+                canal e libera aquele PC até a data escolhida.
+              </p>
+            </div>
+            <div class="license-note__actions">
+              <a class="btn btn--light" href="#download">Baixar e testar</a>
+              <a class="btn btn--ghost" data-contact href="#" hidden>
+                Falar com o suporte
+              </a>
+            </div>
+          </div>
+
+          <p class="fineprint reveal">
+            Trocou de computador? É só pedir uma chave nova com o código novo.
+            Licença offline não é reembolsável depois de enviada; os 7 dias de
+            teste existem para você decidir antes.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="duvidas">
+        <div class="wrap wrap--narrow">
+          <div class="section__head reveal">
+            <p class="eyebrow">Dúvidas</p>
+            <h2>Perguntas diretas.</h2>
+          </div>
+
+          <div class="faq reveal">
+            <details>
+              <summary>Quantas contas de WhatsApp posso conectar?</summary>
+              <p>
+                Quantas você precisar. Cada conta entra como um serviço separado
+                na barra lateral, com sessão própria — pessoal, business,
+                equipe, atendimento ou um número por unidade. Todas ficam
+                abertas ao mesmo tempo e recebem as mesmas regras de FAQ.
+              </p>
+            </details>
+            <details>
+              <summary>O Ateendi+ usa inteligência artificial?</summary>
+              <p>
+                Não. O atendimento é feito por regras e por uma base de FAQ com
+                palavras-chave. Você vê exatamente o que será respondido e pode
+                editar cada resposta.
+              </p>
+            </details>
+            <details>
+              <summary>Preciso de internet para usar?</summary>
+              <p>
+                Para os serviços conectados, sim — WhatsApp, Gmail e os demais
+                funcionam como no navegador. A licença, a base de FAQ e as
+                configurações funcionam offline.
+              </p>
+            </details>
+            <details>
+              <summary>Meus dados passam por algum servidor de vocês?</summary>
+              <p>
+                Não. O app roda no seu computador e conversa direto com cada
+                serviço. Não existe um servidor do Ateendi+ no meio das suas
+                conversas.
+              </p>
+            </details>
+            <details>
+              <summary>Funciona no Mac ou no Linux?</summary>
+              <p>
+                A distribuição atual é para Windows 10/11 de 64 bits. Se você
+                precisa de outra plataforma, fale com o suporte antes de
+                comprar.
+              </p>
+            </details>
+            <details>
+              <summary>Posso usar a mesma chave em dois computadores?</summary>
+              <p>
+                Não. A chave é emitida para o código de um computador. Para uma
+                segunda máquina, é emitida outra chave — o que mantém o custo
+                justo para quem realmente usa.
+              </p>
+            </details>
+            <details>
+              <summary>Como faço o pagamento?</summary>
+              <p>
+                O pagamento e a emissão da chave são combinados diretamente com
+                o suporte, pelo mesmo canal em que você recebeu o Ateendi+.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="wrap cta__inner reveal">
+          <div>
+            <p class="eyebrow">Pronto para começar</p>
+            <h2>Menos abas. Mais atendimento.</h2>
+          </div>
+          <a class="btn btn--light" href="#download">
+            Baixar o Ateendi+
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M10 3v10m0 0 4-4m-4 4-4-4M4 16h12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="footer__brand">
+          <span class="brand__mark">A+</span>
+          <p>
+            <strong>Ateendi+</strong><br />
+            Atendimento no desktop, feito por William John.
+          </p>
+        </div>
+
+        <nav aria-label="Links do rodapé">
+          <a href="#recursos">Recursos</a>
+          <a href="#download">Download</a>
+          <a href="#licenca">Licença</a>
+          <a
+            data-repo
+            href="https://github.com/anjggti-eng/Atendi-"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+
+        <p class="footer__legal">
+          © <span data-year>2026</span> Ateendi+. WhatsApp, Telegram, Gmail,
+          Discord e YouTube são marcas dos respectivos donos. Este site não é
+          afiliado a eles.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -5,6 +5,7 @@ import TopBarProgress from 'react-topbar-progress-indicator';
 import { pathExistsSync, readFileSync } from 'fs-extra';
 import {
   DEFAULT_APP_SETTINGS,
+  LEGACY_ACCENT_COLORS,
   SERVICE_WEBVIEW_BORDER_RADIUS_DEFAULT,
   SERVICE_WEBVIEW_BORDER_RADIUS_MAX,
   SERVICE_WEBVIEW_BORDER_RADIUS_MIN,
@@ -15,6 +16,7 @@ import {
   WEBVIEW_PADDING_SIZE_MAX,
   WEBVIEW_PADDING_SIZE_MIN,
   iconSizeBias,
+  normalizeAccentColor,
 } from '../../config';
 import { isLinux, isWindows } from '../../environment';
 import { userDataPath } from '../../environment-remote';
@@ -103,54 +105,12 @@ const generateAccentStyle = accentColorStr => {
       color: ${accentColorStr};
     }
 
-    .settings .settings__header,
-    .settings .settings__close,
-    .settings-navigation .settings-navigation__link.is-active,
-    a.button,
-    button.button,
-    .info-bar,
-    .info-bar.info-bar--primary,
-    .infobox.infobox--primary,
-    .theme__dark .badge.badge--primary,
-    .badge.badge--primary,
-    .content-tabs .content-tabs__tabs .content-tabs__item.is-active,
-    #electron-app-title-bar .toolbar-dropdown:not(.open) > .toolbar-button > button:hover,
-    #electron-app-title-bar .list-item.selected .menu-item,
-    #electron-app-title-bar .list-item.selected:focus .menu-item,
-    .theme__dark .quick-switch .active,
-    .franz-form .franz-form__toggle-wrapper .franz-form__toggle.is-active .franz-form__toggle-button,
-    .theme__dark .franz-form__button,
-    .franz-form__button,
-    .ferdium__fab,
-    .franz-form .franz-form__slider-wrapper .slider::-webkit-slider-thumb,
-    span.loader div > div > div {
-      background: ${accentColorStr};
+    .settings-navigation .settings-navigation__link.is-active {
+      box-shadow: inset 2px 0 0 ${accentColorStr};
     }
 
-    .settings .settings__header .separator {
-      border-right-color: ${accentColorStr};
-    }
-
-    a.button:hover, button.button:hover {
-      background: ${darkenAbsolute(accentColor, 10).hex()};
-    }
-
-    .franz-form__button:hover,
-    .franz-form__button.franz-form__button--inverted:hover,
-    .settings .settings__close:hover,
-    .theme__dark .franz-form__button:hover,
-    .theme__dark .franz-form__button.franz-form__button--inverted:hover,
-    .theme__dark .settings .settings__close:hover {
-      background: ${darkerColorStr};
-    }
-
-    .franz-form__button:active,
-    .theme__dark .franz-form__button:active {
-      background: ${darkerColorStr};
-    }
-
-    .settings__close {
-      border-color: ${darkerColorStr}!important;
+    .settings .settings__close {
+      border-color: ${accentColorStr} !important;
     }
 
     .theme__dark .franz-form__button.franz-form__button--inverted,
@@ -159,8 +119,15 @@ const generateAccentStyle = accentColorStr => {
       border-color: ${accentColorStr};
     }
 
-    .tab-item.is-active {
-      background: ${accentColor.lightness(90).hex()};
+    .franz-form .franz-form__toggle-wrapper .franz-form__toggle.is-active .franz-form__toggle-button,
+    .franz-form .franz-form__slider-wrapper .slider::-webkit-slider-thumb {
+      background: ${accentColorStr};
+    }
+
+    .franz-form__button.franz-form__button--inverted:hover,
+    .theme__dark .franz-form__button.franz-form__button--inverted:hover {
+      background: ${darkerColorStr}22;
+      color: ${accentColorStr};
     }
   `;
 };
@@ -566,7 +533,7 @@ const generateStyle = (settings, app) => {
   let style = '';
 
   const {
-    accentColor,
+    accentColor: storedAccentColor,
     serviceRibbonWidth,
     sidebarServicesLocation,
     useGrayscaleServices,
@@ -580,6 +547,11 @@ const generateStyle = (settings, app) => {
     webviewPaddingSize,
     serviceWebviewBorderRadius,
   } = settings;
+
+  // The old violet default was a brand colour. Anyone still on it (never picked
+  // a custom accent) follows the new graphite default instead of getting a
+  // violet stylesheet injected over the glass theme.
+  const accentColor = normalizeAccentColor(storedAccentColor);
 
   const { isFullScreen } = app;
 
@@ -670,6 +642,26 @@ export default function initAppearance(stores) {
   const { settings, app } = stores;
   createStyleElement();
   updateProgressbar(settings.all.app);
+
+  // Perfis antigos podem ter o violeta (#7367F0 / #7266F0) salvo como cor
+  // padrão. Quando as configurações do sistema de arquivos terminam de
+  // carregar, troca uma única vez pelo grafite — sem sobrescrever escolhas
+  // futuras do usuário.
+  reaction(
+    () => settings.loaded,
+    loaded => {
+      if (!loaded) return;
+
+      const storedAccentColor = String(settings.all.app.accentColor || '');
+      if (LEGACY_ACCENT_COLORS.includes(storedAccentColor.toLowerCase())) {
+        stores.actions.settings.update({
+          type: 'app',
+          data: { accentColor: DEFAULT_APP_SETTINGS.accentColor },
+        });
+      }
+    },
+    { fireImmediately: true },
+  );
 
   // Track drawer settings changes (ribbon width and compact mode) to disable transition temporarily
   reaction(

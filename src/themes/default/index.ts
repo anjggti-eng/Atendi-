@@ -1,14 +1,14 @@
 import color from 'color';
 import { cloneDeep } from 'lodash';
 
-import { DEFAULT_LOADER_COLOR } from '../../config';
+import { DEFAULT_ACCENT_COLOR, DEFAULT_LOADER_COLOR } from '../../config';
 import type IStyleTypes from '../IStyleTypes';
 import * as legacyStyles from '../legacy';
 
 export default (brandPrimary: string) => {
   if (!brandPrimary) {
     // eslint-disable-next-line no-param-reassign
-    brandPrimary = '#7266F0';
+    brandPrimary = DEFAULT_ACCENT_COLOR;
   }
   const brandSuccess = '#5cb85c';
   const brandInfo = '#5bc0de';

@@ -48,3 +48,6 @@ scripts/seed-services.js
 scripts/update-about-credits.js
 scripts/remove-ferdium-*.py
 scripts/make-icons.py
+
+# site estatico de download (JS de navegador, fora do bundle)
+/site/

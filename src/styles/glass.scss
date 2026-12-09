@@ -3,78 +3,95 @@
 @use './config.scss' as *;
 
 /* ==========================================================================
-   Ateendi+ · Apple-style glassmorphism
-   A soft gradient backdrop with translucent, blurred surfaces floating over it.
-   Imported last from main.scss so equal-specificity rules win the cascade.
+   Ateendi+ · Graphite Glass
+   A dark, Apple-style glass system: near-black graphite backdrop, translucent
+   smoked panels, lit 1px rims, deep diffuse shadows and a single icy accent
+   used only for focus and selection. Imported last so it wins the cascade.
    ========================================================================== */
 
 :root {
-  // Light glass surfaces
-  --glass-panel: rgba(255, 255, 255, 0.66);
-  --glass-panel-strong: rgba(255, 255, 255, 0.84);
-  --glass-panel-soft: rgba(255, 255, 255, 0.42);
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-hairline: rgba(20, 24, 60, 0.08);
-  --glass-blur: saturate(180%) blur(22px);
-  --glass-shadow: 0 18px 50px rgba(20, 24, 60, 0.16);
-  --glass-shadow-sm: 0 4px 16px rgba(20, 24, 60, 0.1);
+  // Smoked glass surfaces (dark is the default look)
+  --glass-panel: rgba(29, 31, 36, 0.62);
+  --glass-panel-strong: rgba(20, 22, 26, 0.88);
+  --glass-panel-soft: rgba(255, 255, 255, 0.045);
+  --glass-panel-hover: rgba(255, 255, 255, 0.075);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-hairline: rgba(255, 255, 255, 0.07);
+  --glass-blur: saturate(135%) blur(30px);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --glass-shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
   // Lit top edge — the signature of a real glass pane catching light
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --glass-rim-soft: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  --glass-ring: 0 0 0 3px rgba(115, 103, 240, 0.22);
-  --glass-ring-strong: 0 0 0 4px rgba(115, 103, 240, 0.32);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-rim-soft: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-ring: 0 0 0 3px rgba(174, 193, 216, 0.18);
+  --glass-ring-strong: 0 0 0 4px rgba(174, 193, 216, 0.24);
+  --glass-accent: #b6c6da;
+  --glass-accent-strong: #e2eaf4;
+  --glass-text: #eceef1;
+  --glass-text-muted: #9ba1ab;
+  --glass-danger: #f0a3a3;
+  --glass-success: #93ddb1;
   --glass-ease: cubic-bezier(0.32, 0.72, 0, 1);
 
-  // Full-window backdrop: three soft colour blooms over a violet-tinted base
+  // Full-window backdrop: graphite blooms with a faint cool sheen
   --ateendi-background: radial-gradient(
-      1200px 900px at 8% -15%,
-      #e7e0ff 0%,
-      rgba(231, 224, 255, 0) 55%
+      1200px 820px at 10% -12%,
+      rgba(132, 146, 166, 0.18) 0%,
+      rgba(132, 146, 166, 0) 58%
     ),
     radial-gradient(
-      1100px 750px at 115% 5%,
-      #d8ecff 0%,
-      rgba(216, 236, 255, 0) 50%
+      980px 720px at 108% 2%,
+      rgba(96, 110, 130, 0.14) 0%,
+      rgba(96, 110, 130, 0) 55%
     ),
     radial-gradient(
-      1000px 1000px at 55% 125%,
-      #ffe3f3 0%,
-      rgba(255, 227, 243, 0) 55%
+      1100px 900px at 50% 122%,
+      rgba(74, 82, 96, 0.16) 0%,
+      rgba(74, 82, 96, 0) 60%
     ),
-    linear-gradient(135deg, #f4f2fc 0%, #eef4fd 45%, #f8f3fb 100%);
+    linear-gradient(152deg, #0e0f12 0%, #090a0c 48%, #101216 100%);
 }
 
-body.theme__dark {
-  --glass-panel: rgba(36, 34, 56, 0.58);
-  --glass-panel-strong: rgba(26, 25, 42, 0.82);
-  --glass-panel-soft: rgba(44, 42, 68, 0.45);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-hairline: rgba(255, 255, 255, 0.08);
-  --glass-blur: saturate(160%) blur(26px);
-  --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+/* Light mode is a silver-ivory reading of the same system. */
+body.theme__light {
+  --glass-panel: rgba(255, 255, 255, 0.62);
+  --glass-panel-strong: rgba(250, 251, 252, 0.88);
+  --glass-panel-soft: rgba(18, 22, 30, 0.035);
+  --glass-panel-hover: rgba(18, 22, 30, 0.06);
+  --glass-border: rgba(18, 22, 30, 0.1);
+  --glass-border-strong: rgba(18, 22, 30, 0.16);
+  --glass-hairline: rgba(18, 22, 30, 0.07);
+  --glass-shadow: 0 24px 60px rgba(18, 22, 30, 0.16);
+  --glass-shadow-sm: 0 8px 22px rgba(18, 22, 30, 0.1);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-rim-soft: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --glass-ring: 0 0 0 3px rgba(70, 86, 106, 0.16);
+  --glass-ring-strong: 0 0 0 4px rgba(70, 86, 106, 0.22);
+  --glass-accent: #51647c;
+  --glass-accent-strong: #2f3d50;
+  --glass-text: #171a1f;
+  --glass-text-muted: #626873;
+  --glass-danger: #b24141;
+  --glass-success: #1f7a54;
 
   --ateendi-background: radial-gradient(
-      1200px 900px at 8% -15%,
-      #3a2f7f 0%,
-      rgba(58, 47, 127, 0) 55%
+      1200px 820px at 10% -12%,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0) 58%
     ),
     radial-gradient(
-      1100px 750px at 115% 5%,
-      #1c3f75 0%,
-      rgba(28, 63, 117, 0) 50%
+      980px 720px at 108% 2%,
+      rgba(218, 226, 236, 0.7) 0%,
+      rgba(218, 226, 236, 0) 55%
     ),
-    radial-gradient(
-      1000px 1000px at 55% 125%,
-      #6b2a63 0%,
-      rgba(107, 42, 99, 0) 55%
-    ),
-    linear-gradient(135deg, #16152a 0%, #131a30 45%, #1d1633 100%);
+    linear-gradient(152deg, #f4f5f7 0%, #eceef1 48%, #f7f8f9 100%);
 }
 
-// Brand gradients used by primary buttons
-$glass-brand-grad: linear-gradient(135deg, #7367f0 0%, #9b8cf8 100%);
-$glass-brand-grad-hover: linear-gradient(135deg, #6357e6 0%, #8b7bf0 100%);
-$glass-brand-grad-active: linear-gradient(135deg, #5a4fd8 0%, #7f6fe8 100%);
+// Brand gradients are gone: primary actions are brushed light metal.
+$glass-brand-grad: linear-gradient(180deg, #f7f8fa 0%, #dcdfe4 100%);
+$glass-brand-grad-hover: linear-gradient(180deg, #ffffff 0%, #e6e9ee 100%);
+$glass-brand-grad-active: linear-gradient(180deg, #e6e9ee 0%, #cfd3da 100%);
 
 /* --------------------------------------------------------------- typography
    Apple system font stack instead of Open Sans (SF Pro on macOS). */
@@ -84,60 +101,71 @@ $glass-brand-grad-active: linear-gradient(135deg, #5a4fd8 0%, #7f6fe8 100%);
     sans-serif;
 }
 
-/* ------------------------------------------------------------- 1 · backdrop
-   The whole window sits on one continuous gradient; glass panels float on it. */
 .app {
-  background: var(--ateendi-background);
+  color: var(--glass-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+/* ------------------------------------------------------------- 1 · backdrop
+   One continuous backdrop; every glass panel floats above it. */
+.app,
 .theme__dark .app {
   background: var(--ateendi-background);
+  background-attachment: fixed;
 }
 
 /* --------------------------------------------------------------- 2 · sidebar */
-.sidebar {
-  background: var(--glass-panel);
+.sidebar,
+.theme__dark .app .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 30, 35, 0.72) 0%,
+    rgba(18, 20, 24, 0.78) 100%
+  );
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-right: 1px solid var(--glass-hairline);
-  box-shadow: 4px 0 24px rgba(20, 24, 60, 0.06);
+  box-shadow:
+    4px 0 28px rgba(0, 0, 0, 0.38),
+    var(--glass-rim-soft);
 }
 
-.theme__dark .app .sidebar {
-  background: var(--glass-panel);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-right: 1px solid var(--glass-hairline);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
+body.theme__light .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(246, 247, 249, 0.82) 100%
+  );
+  box-shadow:
+    4px 0 28px rgba(18, 22, 30, 0.08),
+    var(--glass-rim-soft);
 }
 
 .sidebar {
   .sidebar__add-service {
-    background: rgba(127, 127, 127, 0.14);
+    background: var(--glass-panel-soft);
     border: 1px solid var(--glass-hairline);
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   .sidebar__button {
     border-radius: 14px;
+    color: var(--glass-text-muted);
 
     @media (prefers-reduced-motion: no-preference) {
       transition:
         background 0.2s ease,
-        color 0.2s ease;
+        color 0.2s ease,
+        transform 0.2s var(--glass-ease);
     }
 
     &:hover,
     &:active {
-      background: rgba(127, 127, 127, 0.14);
+      background: var(--glass-panel-hover);
+      color: var(--glass-text);
     }
   }
-}
-
-.theme__dark .app .sidebar .sidebar__add-service {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid var(--glass-hairline);
-  border-radius: 10px;
 }
 
 // Service icons in the sidebar become soft glass pills
@@ -150,293 +178,335 @@ $glass-brand-grad-active: linear-gradient(135deg, #5a4fd8 0%, #7f6fe8 100%);
 }
 
 .tab-item:not(.is-active):hover {
-  background: rgba(127, 127, 127, 0.14);
+  background: var(--glass-panel-hover);
+}
+
+.tab-item.is-active {
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border),
+    var(--glass-shadow-sm);
 }
 
 /* ------------------------------------------------------------- 3 · title bar */
-#electron-app-title-bar {
-  background: var(--glass-panel);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid var(--glass-hairline);
-  box-shadow: none;
-}
-
+#electron-app-title-bar,
 .theme__dark #electron-app-title-bar {
-  background: var(--glass-panel);
+  background: rgba(16, 18, 22, 0.72);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--glass-hairline);
-  box-shadow: none;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
-/* ----------------------------------------------------------- 4 · services
-   Let the gradient flow behind the webview area; each webview keeps its
-   solid card (rounded corners are painted by services.scss). */
-.app .app__service {
-  background: transparent;
+body.theme__light #electron-app-title-bar {
+  background: rgba(250, 251, 252, 0.72);
+  box-shadow: 0 1px 0 rgba(18, 22, 30, 0.04);
 }
 
-.theme__dark .app .app__service {
-  background: transparent;
-}
-
-.services {
-  background: transparent;
-}
-
+/* ----------------------------------------------------------- 4 · services */
+.app .app__service,
+.theme__dark .app .app__service,
+.services,
 .theme__dark .services {
   background: transparent;
 }
 
 /* ------------------------------------------------------------- 5 · settings */
-.settings-wrapper {
-  background: rgba(16, 18, 40, 0.45);
+.settings-wrapper,
+.theme__dark .settings-wrapper {
+  background: rgba(4, 5, 7, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.theme__dark .settings-wrapper {
-  background: rgba(6, 7, 16, 0.55);
+body.theme__light .settings-wrapper {
+  background: rgba(230, 233, 238, 0.55);
 }
 
 .settings {
-  .settings__main {
-    background: var(--glass-panel-strong);
+  .settings__main,
+  .theme__dark & .settings__main {
+    background: linear-gradient(
+      180deg,
+      rgba(24, 26, 31, 0.92) 0%,
+      rgba(12, 13, 16, 0.96) 100%
+    );
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     border-radius: 0 $theme-border-radius $theme-border-radius 0;
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--glass-shadow), var(--glass-rim-soft);
+    color: var(--glass-text);
   }
 
   .settings__header {
-    background: linear-gradient(135deg, #7367f0 0%, #9b8cf8 100%);
+    background: transparent;
+    border-bottom: 1px solid var(--glass-hairline);
+    box-shadow: none;
   }
 
-  .settings__controls {
-    background: rgba(255, 255, 255, 0.55);
+  .settings__close {
+    background: transparent;
+    border-left: 1px solid var(--glass-hairline);
+    color: var(--glass-text);
+
+    &:hover {
+      background: var(--glass-panel-hover);
+      color: var(--glass-text);
+    }
+  }
+
+  .settings__controls,
+  .theme__dark & .settings__controls {
+    background: rgba(14, 16, 20, 0.7);
     border-top: 1px solid var(--glass-hairline);
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.03);
   }
 
-  .account .account__box {
-    background: rgba(255, 255, 255, 0.6);
+  .account .account__box,
+  .theme__dark & .account .account__box {
+    background: var(--glass-panel-soft);
     border: 1px solid var(--glass-hairline);
+    border-radius: 12px;
   }
 }
 
-.theme__dark .settings .settings__main {
-  background: var(--glass-panel-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: 0 $theme-border-radius $theme-border-radius 0;
-  box-shadow: var(--glass-shadow);
+body.theme__light .settings .settings__main {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(244, 246, 248, 0.94) 100%
+  );
+  color: var(--glass-text);
 }
 
-.theme__dark .settings .settings__controls {
-  background: rgba(38, 36, 58, 0.6);
-  border-top: 1px solid var(--glass-hairline);
+body.theme__light .settings .settings__controls {
+  background: rgba(246, 247, 249, 0.78);
 }
 
-.theme__dark .settings .account .account__box {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--glass-hairline);
-}
-
-.settings-navigation {
-  background: var(--glass-panel);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-right: 1px solid var(--glass-hairline);
-  box-shadow: var(--glass-shadow);
-}
-
+.settings-navigation,
 .theme__dark .settings-navigation {
-  background: var(--glass-panel);
+  background: rgba(15, 17, 20, 0.78);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-right: 1px solid var(--glass-hairline);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow-sm), var(--glass-rim-soft);
+}
+
+body.theme__light .settings-navigation {
+  background: rgba(250, 251, 252, 0.7);
 }
 
 /* ---------------------------------------------------------------- 6 · auth
-   Auth screens keep a dark, colourful backdrop (white copy on top) with a
-   frosted card floating over it — light or dark depending on the theme. */
-.auth {
-  background: radial-gradient(
-      1200px 900px at 15% -20%,
-      #3730a3 0%,
-      rgba(55, 48, 163, 0) 55%
-    ),
-    radial-gradient(
-      1000px 800px at 110% 10%,
-      #1e3a8a 0%,
-      rgba(30, 58, 138, 0) 50%
-    ),
-    radial-gradient(
-      900px 900px at 50% 120%,
-      #701a75 0%,
-      rgba(112, 26, 117, 0) 55%
-    ),
-    linear-gradient(135deg, #17162a 0%, #131a2e 50%, #1c1533 100%);
-}
-
+   Auth screens keep a dark backdrop (white copy on top) with a smoked card. */
+.auth,
 .theme__dark .auth {
   background: radial-gradient(
       1200px 900px at 15% -20%,
-      #3730a3 0%,
-      rgba(55, 48, 163, 0) 55%
+      rgba(112, 128, 150, 0.28) 0%,
+      rgba(112, 128, 150, 0) 55%
     ),
     radial-gradient(
       1000px 800px at 110% 10%,
-      #1e3a8a 0%,
-      rgba(30, 58, 138, 0) 50%
+      rgba(72, 86, 106, 0.22) 0%,
+      rgba(72, 86, 106, 0) 50%
     ),
     radial-gradient(
       900px 900px at 50% 120%,
-      #701a75 0%,
-      rgba(112, 26, 117, 0) 55%
+      rgba(54, 62, 74, 0.3) 0%,
+      rgba(54, 62, 74, 0) 55%
     ),
-    linear-gradient(135deg, #17162a 0%, #131a2e 50%, #1c1533 100%);
+    linear-gradient(150deg, #0d0e11 0%, #090a0c 50%, #101216 100%);
 }
 
 .auth {
-  .auth__container {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: saturate(180%) blur(28px);
-    -webkit-backdrop-filter: saturate(180%) blur(28px);
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  .auth__container,
+  .theme__dark & .auth__container {
+    background: rgba(24, 26, 31, 0.78);
+    backdrop-filter: saturate(135%) blur(30px);
+    -webkit-backdrop-filter: saturate(135%) blur(30px);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 40px 100px rgba(0, 0, 0, 0.6),
+      var(--glass-rim);
   }
 
-  .auth__links {
-    background: rgba(255, 255, 255, 0.5);
+  .auth__links,
+  .theme__dark & .auth__links {
+    background: rgba(255, 255, 255, 0.045);
   }
 
-  .welcome__featured-services {
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+  .welcome__featured-services,
+  .theme__dark & .welcome__featured-services {
+    background: var(--glass-panel-soft);
+    backdrop-filter: saturate(135%) blur(24px);
+    -webkit-backdrop-filter: saturate(135%) blur(24px);
+    border: 1px solid var(--glass-border);
     border-radius: 16px;
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--glass-shadow-sm);
   }
-}
-
-.theme__dark .auth .auth__container {
-  background: rgba(32, 32, 48, 0.72);
-  backdrop-filter: saturate(180%) blur(28px);
-  -webkit-backdrop-filter: saturate(180%) blur(28px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-}
-
-.theme__dark .auth .auth__links {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.theme__dark .auth .welcome__featured-services {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
 }
 
 /* --------------------------------------------------------------- 7 · buttons
-   Pill shape + brand gradient. Variant colours (secondary/danger/warning/
-   inverted) keep their own backgrounds through higher specificity. */
-.franz-form__button {
-  background: $glass-brand-grad;
-  border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(115, 103, 240, 0.28);
-  font-weight: 600;
-}
-
-.franz-form__button:hover {
-  background: $glass-brand-grad-hover;
-}
-
-.franz-form__button:active {
-  background: $glass-brand-grad-active;
-}
-
+   Brushed-metal pill primaries and smoked-glass secondaries. */
+.franz-form__button,
 .theme__dark .franz-form__button {
   background: $glass-brand-grad;
-}
+  color: #14161a;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  text-shadow: none;
 
-.theme__dark .franz-form__button:hover {
-  background: $glass-brand-grad-hover;
-}
+  &:hover,
+  .theme__dark &:hover {
+    background: $glass-brand-grad-hover;
+  }
 
-.theme__dark .franz-form__button:active {
-  background: $glass-brand-grad-active;
+  &:active,
+  .theme__dark &:active {
+    background: $glass-brand-grad-active;
+    box-shadow:
+      0 3px 10px rgba(0, 0, 0, 0.3),
+      inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+
+  &.franz-form__button--secondary,
+  .theme__dark &.franz-form__button--secondary {
+    background: var(--glass-panel-soft);
+    color: var(--glass-text);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-rim-soft);
+
+    &:hover {
+      background: var(--glass-panel-hover);
+    }
+
+    &:active {
+      background: rgba(255, 255, 255, 0.045);
+    }
+  }
+
+  &.franz-form__button--danger,
+  .theme__dark &.franz-form__button--danger {
+    background: linear-gradient(180deg, #c4525c 0%, #a83b45 100%);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &.franz-form__button--warning,
+  .theme__dark &.franz-form__button--warning {
+    background: linear-gradient(180deg, #c9963f 0%, #a97a2c 100%);
+    color: #1b1508;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &.franz-form__button--inverted,
+  .theme__dark &.franz-form__button--inverted {
+    background: transparent;
+    color: var(--glass-text);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: none;
+
+    &:hover {
+      background: var(--glass-panel-hover);
+      color: var(--glass-text);
+    }
+  }
 }
 
 a.button,
 button.button {
   background: $glass-brand-grad;
+  color: #14161a;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(115, 103, 240, 0.28);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
   font-weight: 600;
 }
 
 a.button:hover,
 button.button:hover {
   background: $glass-brand-grad-hover;
-  color: #fff;
+  color: #14161a;
 }
 
 /* ---------------------------------------------------------------- 8 · inputs */
 .franz-form .franz-form__input-wrapper {
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(20, 24, 60, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
   border-radius: 10px;
-  box-shadow: inset 0 1px 2px rgba(20, 24, 60, 0.04);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
       border-color 0.2s ease,
-      box-shadow 0.2s ease;
+      box-shadow 0.2s ease,
+      background 0.2s ease;
   }
 
   &:focus-within {
-    border-color: $theme-brand-primary;
-    box-shadow: 0 0 0 3px rgba(115, 103, 240, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--glass-accent);
+    box-shadow: var(--glass-ring);
   }
 }
 
-.theme__dark .franz-form .franz-form__input-wrapper {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+.franz-form .franz-form__input,
+.franz-form select.franz-form__input,
+.franz-form textarea.franz-form__input {
+  color: var(--glass-text);
+}
+
+.franz-form .franz-form__input::placeholder {
+  color: var(--glass-text-muted);
+}
+
+body.theme__light .franz-form .franz-form__input-wrapper {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 2px rgba(18, 22, 30, 0.05);
 
   &:focus-within {
-    border-color: $theme-brand-primary;
-    box-shadow: 0 0 0 3px rgba(115, 103, 240, 0.28);
+    background: #fff;
+    border-color: var(--glass-accent);
+    box-shadow: var(--glass-ring);
   }
 }
 
 /* --------------------------------------------------------- 9 · quick switch */
-.quick-switch {
-  background: var(--glass-panel-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  box-shadow: var(--glass-shadow);
-}
-
+.quick-switch,
 .theme__dark .quick-switch {
   background: var(--glass-panel-strong);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   border-radius: 18px;
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow), var(--glass-rim-soft);
 }
 
-/* ------------------------------------------------------------ 10 · scrollbars
+/* ---------------------------------------------------- 10 · floating layers
+   Tooltips, info boxes, drawers and modals share the same smoked glass. */
+.tooltip,
+.infobox,
+.info-bar {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.infobox {
+  background: var(--glass-panel-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow), var(--glass-rim-soft);
+  color: var(--glass-text);
+}
+
+/* ------------------------------------------------------------ 11 · scrollbars
    Thin, translucent overlay-style scrollbars. */
 ::-webkit-scrollbar {
   width: 8px;
@@ -448,10 +518,10 @@ button.button:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 140, 0.35);
+  background: rgba(160, 168, 180, 0.24);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 120, 140, 0.55);
+  background: rgba(180, 190, 204, 0.4);
 }
