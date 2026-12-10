@@ -9,11 +9,20 @@
 #   3. calcula SHA-256 e grava SHA256SUMS.txt;
 #   4. reescreve site\downloads.js e ajusta a versao em site\config.js.
 #
-# Os binarios NAO entram no git: publique a pasta site\ inteira no seu dominio.
+# Os binarios NAO entram no git: o site (Vercel) aponta para os assets do
+# GitHub Release. Antes de publicar o site com uma versao nova, envie os
+# instaladores para o release com:
+#   node scripts/publicar-release.js v<versao>
+#
+# Uso alternativo (arquivos locais, ex.: testar o site com python http.server):
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-site.ps1 -BaseUrl ''
 
 param(
   [string]$Origem = (Join-Path $PSScriptRoot '..\out'),
-  [string]$Destino = (Join-Path $PSScriptRoot '..\site\downloads')
+  [string]$Destino = (Join-Path $PSScriptRoot '..\site\downloads'),
+  # Prefixo das URLs de download. Vazio = caminho relativo (site/downloads).
+  # Padrao: assets do GitHub Release da versao atual.
+  [string]$BaseUrl = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,6 +36,11 @@ $pkg = Get-Content (Join-Path $raiz 'package.json') -Raw | ConvertFrom-Json
 $versao = $pkg.version
 $versaoCurta = ($versao -split '-')[0]
 $hoje = Get-Date -Format 'yyyy-MM-dd'
+
+if (-not $PSBoundParameters.ContainsKey('BaseUrl')) {
+  $BaseUrl = "https://github.com/anjggti-eng/Atendi-/releases/download/v$versao"
+}
+$prefixoUrl = if ($BaseUrl) { $BaseUrl.TrimEnd('/') + '/' } else { 'downloads/' }
 
 if (-not (Test-Path -LiteralPath $Origem)) {
   throw "Pasta de artefatos nao encontrada: $Origem"
@@ -67,7 +81,7 @@ foreach ($item in $mapa) {
 
   $itens += [pscustomobject]@{
     chave   = $item.chave
-    arquivo = "downloads/$($item.nome)"
+    arquivo = "$prefixoUrl$($item.nome)"
     tamanho = $tamanho
     sha256  = $hash
   }

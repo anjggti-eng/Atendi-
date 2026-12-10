@@ -36,6 +36,7 @@ pnpm-lock.yaml
 # ferramentas locais de teste/diagnóstico (one-off, usam console/process)
 scripts/cdp-*.js
 scripts/emitir-licenca.js
+scripts/publicar-release.js
 scripts/seed-*.js
 scripts/add-*-i18n.js
 scripts/inject-fake-*.js

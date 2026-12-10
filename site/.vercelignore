@@ -1,0 +1,3 @@
+# Os instaladores ficam no GitHub Release (URLs absolutas em downloads.js).
+# Nao envie os binarios para o Vercel: o deploy estatico fica leve.
+downloads/
