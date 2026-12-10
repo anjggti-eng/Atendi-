@@ -92,7 +92,7 @@ function api(metodo, caminho, corpo) {
 
 function enviar(uploadUrlTemplate, caminhoArquivo, nome) {
   const tamanho = fs.statSync(caminhoArquivo).size;
-  const base = uploadUrlTemplate.replace(/\{.*\}$/, '');
+  const base = uploadUrlTemplate.replace(/{.*}$/, '');
   const url = new URL(
     `${base}?name=${encodeURIComponent(nome)}&label=${encodeURIComponent(nome)}`,
   );
@@ -134,12 +134,12 @@ function enviar(uploadUrlTemplate, caminhoArquivo, nome) {
     stream.on('data', parte => {
       enviado += parte.length;
       const agora = Date.now();
-      if (agora - ultimoLog > 10000) {
+      if (agora - ultimoLog > 10_000) {
         ultimoLog = agora;
         const pct = ((enviado / tamanho) * 100).toFixed(0);
         console.log(
-          `  ${nome}: ${pct}% (${(enviado / 1048576).toFixed(1)} / ${(
-            tamanho / 1048576
+          `  ${nome}: ${pct}% (${(enviado / 1_048_576).toFixed(1)} / ${(
+            tamanho / 1_048_576
           ).toFixed(1)} MB)`,
         );
       }
@@ -165,8 +165,8 @@ function enviar(uploadUrlTemplate, caminhoArquivo, nome) {
   try {
     release = await api('GET', `/repos/${OWNER}/${REPO}/releases/tags/${tag}`);
     console.log(`release ${tag} ja existe (id ${release.id})`);
-  } catch (erro) {
-    if (!String(erro.message).includes('404')) throw erro;
+  } catch (error) {
+    if (!String(error.message).includes('404')) throw error;
     release = await api('POST', `/repos/${OWNER}/${REPO}/releases`, {
       tag_name: tag,
       target_commitish: 'main',
@@ -215,7 +215,7 @@ function enviar(uploadUrlTemplate, caminhoArquivo, nome) {
   console.log(
     `\nProximo passo: powershell -NoProfile -File scripts/preparar-site.ps1`,
   );
-})().catch(erro => {
-  console.error('FALHOU:', erro.message);
+})().catch(error => {
+  console.error('FALHOU:', error.message);
   process.exit(1);
 });
