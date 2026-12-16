@@ -22,7 +22,7 @@ import Icon from '../ui/icon';
 const messages = defineMessages({
   titulo: {
     id: 'settings.agente.drawerTitulo',
-    defaultMessage: 'Agente Muse',
+    defaultMessage: 'Agente IA',
   },
   fechar: {
     id: 'settings.agente.drawerFechar',
@@ -30,24 +30,24 @@ const messages = defineMessages({
   },
   conectado: {
     id: 'settings.agente.drawerConectado',
-    defaultMessage: 'Conta Meta conectada',
+    defaultMessage: 'Conta conectada',
   },
   semConexao: {
     id: 'settings.agente.drawerSemConexao',
-    defaultMessage: 'Conta Meta não conectada',
+    defaultMessage: 'Nenhuma chave conectada',
   },
   conectarTitulo: {
     id: 'settings.agente.drawerConectarTitulo',
-    defaultMessage: 'Conecte a sua conta Meta',
+    defaultMessage: 'Conecte sua chave de LLM',
   },
   conectarTexto: {
     id: 'settings.agente.drawerConectarTexto',
     defaultMessage:
-      'O Muse usa a sua própria conta Meta (Model API). A chave fica criptografada neste computador e as chamadas vão direto para a Meta.',
+      'Use uma chave da sua própria conta (Groq, Gemini, OpenRouter etc.). A chave fica criptografada neste computador e as chamadas vão direto para o provedor.',
   },
   conectarBotao: {
     id: 'settings.agente.drawerConectarBotao',
-    defaultMessage: 'Conectar conta Meta',
+    defaultMessage: 'Conectar chave',
   },
   boasVindas: {
     id: 'settings.agente.drawerBoasVindas',
@@ -84,7 +84,7 @@ const messages = defineMessages({
   },
   placeholderOff: {
     id: 'settings.agente.drawerPlaceholderOff',
-    defaultMessage: 'Conecte sua conta Meta para usar o Muse',
+    defaultMessage: 'Conecte uma chave para usar o agente',
   },
   enviar: {
     id: 'settings.agente.drawerEnviar',
@@ -92,7 +92,7 @@ const messages = defineMessages({
   },
   entradaRotulo: {
     id: 'settings.agente.drawerEntradaRotulo',
-    defaultMessage: 'Mensagem para o agente Muse',
+    defaultMessage: 'Mensagem para o agente',
   },
   voce: {
     id: 'settings.agente.drawerVoce',
@@ -100,7 +100,7 @@ const messages = defineMessages({
   },
   muse: {
     id: 'settings.agente.drawerMuse',
-    defaultMessage: 'Muse',
+    defaultMessage: 'Agente',
   },
   ferramentaListar: {
     id: 'settings.agente.ferramentaListar',
@@ -135,7 +135,7 @@ function iniciais(texto: string): string {
 /** Ferramentas usadas por uma mensagem, com chave única mesmo se repetirem. */
 function ferramentasComChave(m: MensagemAgente) {
   const contagem = new Map<string, number>();
-  return (m.ferramentas ?? []).map(nome => {
+  return (m.ferramenta ? [m.ferramenta] : []).map(nome => {
     const vez = (contagem.get(nome) ?? 0) + 1;
     contagem.set(nome, vez);
     return { nome, chave: `${m.id}-${nome}-${vez}` };
@@ -154,11 +154,16 @@ const AgenteDrawer = ({ actions }: Partial<StoresProps>) => {
   const campoRef = useRef<HTMLTextAreaElement>(null);
 
   const { aberto } = agenteDrawer;
-  const { conectado, mascarada, mensagens, enviando, erro, modeloAtual } =
-    agenteStore;
+  const {
+    conectado,
+    sufixoChave: mascarada,
+    mensagens,
+    digitando: enviando,
+    erroConexao: erro,
+  } = agenteStore;
 
   useEffect(() => {
-    agenteStore.inicializar();
+    agenteStore.iniciar();
   }, []);
 
   useEffect(() => {
@@ -269,8 +274,11 @@ const AgenteDrawer = ({ actions }: Partial<StoresProps>) => {
                 {intl.formatMessage(messages.conectado)}
                 <code>{mascarada}</code>
               </span>
-              <span className="agente-drawer__modelo" title={modeloAtual.id}>
-                {modeloAtual.nome}
+              <span
+                className="agente-drawer__modelo"
+                title={agenteStore.modelo}
+              >
+                {agenteStore.modelo}
               </span>
             </div>
 
@@ -310,12 +318,10 @@ const AgenteDrawer = ({ actions }: Partial<StoresProps>) => {
                   return (
                     <div
                       key={m.id}
-                      className={`agente-msg agente-msg--${m.papel}${
-                        m.erro ? ' agente-msg--erro' : ''
-                      }`}
+                      className={`agente-msg agente-msg--${m.papel}${''}`}
                     >
                       <span className="agente-msg__avatar" aria-hidden="true">
-                        {m.papel === 'assistant' ? (
+                        {m.papel === 'agente' ? (
                           <Icon icon={mdiCreationOutline} size={0.85} />
                         ) : (
                           iniciais(intl.formatMessage(messages.voce))
@@ -323,11 +329,11 @@ const AgenteDrawer = ({ actions }: Partial<StoresProps>) => {
                       </span>
                       <div className="agente-msg__conteudo">
                         <span className="agente-msg__autor">
-                          {m.papel === 'assistant'
+                          {m.papel === 'agente'
                             ? intl.formatMessage(messages.muse)
                             : intl.formatMessage(messages.voce)}
                         </span>
-                        <div className="agente-msg__bolha">{m.conteudo}</div>
+                        <div className="agente-msg__bolha">{m.texto}</div>
                         {ferramentas.length > 0 && (
                           <div className="agente-msg__ferramentas">
                             {ferramentas.map(({ nome, chave }) => (
@@ -422,7 +428,7 @@ const AgenteDrawer = ({ actions }: Partial<StoresProps>) => {
             <button
               type="button"
               className="agente-drawer__acao"
-              onClick={() => agenteStore.limparConversa()}
+              onClick={() => { agenteStore.mensagens = []; }}
               disabled={enviando}
             >
               <Icon icon={mdiTrashCanOutline} size={0.95} />

@@ -1,32 +1,40 @@
-// Agente IA (Muse, da Meta) — pontes de IPC do processo principal.
+// Agente IA — pontes de IPC do processo principal.
 //
 // A chave da API fica SOMENTE nesta máquina, criptografada pelo cofre do
 // sistema (safeStorage: DPAPI no Windows, Keychain no macOS, libsecret no
 // Linux). O renderer nunca recebe a chave de volta: ele só pergunta se há
-// uma conta conectada e o sufixo mascarado. As chamadas para
-// https://api.meta.ai/v1 saem daqui (sem CORS).
+// uma chave conectada e o sufixo mascarado. As chamadas HTTP saem daqui
+// (sem CORS) direto para o provedor escolhido pelo usuário.
 //
-// Cada usuário conecta a PRÓPRIA conta Meta: o limite e o custo ficam na
+// Cada usuário conecta a PRÓPRIA conta/chave: o limite e o custo ficam na
 // conta dele, nada é compartilhado pelo Ateendi+.
 
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, ipcMain, safeStorage } from 'electron';
 
-const BASE_URL = 'https://api.meta.ai/v1';
+const BASE_URL_PADRAO = 'https://api.groq.com/openai/v1';
 const CAMINHOS_PERMITIDOS = new Set(['/models', '/chat/completions']);
 const LIMITE_CORPO_BYTES = 2 * 1024 * 1024;
 const TEMPO_LIMITE_MS = 120_000;
 
-/**
- * A chave é criada no painel da Meta (Model API → API keys) e o formato não é
- * documentado como fixo; validamos só o essencial: texto ASCII sem espaços,
- * num tamanho plausível. Quem decide se vale é a própria API.
- */
 function chaveValida(chave: string): boolean {
-  return (
-    chave.length >= 8 && chave.length <= 512 && /^[\u0021-\u007E]+$/.test(chave)
-  );
+  return /^[\w+./:=-]{10,1024}$/.test(chave.trim());
+}
+
+function normalizarBaseUrl(valor: string): string {
+  try {
+    const url = new URL(String(valor || '').trim() || BASE_URL_PADRAO);
+    if (url.protocol !== 'https:') return BASE_URL_PADRAO;
+    // remove barra final para montar `${base}${caminho}`
+    return url.toString().replace(/\/+$/, '');
+  } catch {
+    return BASE_URL_PADRAO;
+  }
+}
+
+function ehCaminhoPermitido(caminho: string): boolean {
+  return CAMINHOS_PERMITIDOS.has(caminho);
 }
 
 interface ResultadoApi {
@@ -39,7 +47,6 @@ function arquivoChave(): string {
   return join(app.getPath('userData'), 'agente-meta.bin');
 }
 
-/** Lê a chave salva; null quando não há (ou o arquivo está corrompido). */
 function lerChave(): string | null {
   const caminho = arquivoChave();
   if (!existsSync(caminho)) return null;
@@ -80,10 +87,11 @@ function removerChave(): void {
 
 function mascarar(chave: string): string {
   if (chave.length <= 4) return '••••';
-  return `••••••••${chave.slice(-4)}`;
+  return `••••${chave.slice(-4)}`;
 }
 
-async function chamarMeta(
+async function chamarApi(
+  baseUrl: string,
   caminho: string,
   chave: string,
   opcoes: { metodo?: 'GET' | 'POST'; corpo?: unknown } = {},
@@ -101,7 +109,7 @@ async function chamarMeta(
   }
 
   try {
-    const resp = await fetch(`${BASE_URL}${caminho}`, {
+    const resp = await fetch(`${normalizarBaseUrl(baseUrl)}${caminho}`, {
       method: metodo,
       headers: {
         Authorization: `Bearer ${chave}`,
@@ -118,126 +126,95 @@ async function chamarMeta(
     } catch {
       json = { error: { message: texto.slice(0, 500) } };
     }
+
     return { ok: resp.ok, status: resp.status, json };
   } catch (error) {
-    return {
-      ok: false,
-      status: 0,
-      json: {
-        error: {
-          message: error instanceof Error ? error.message : 'Falha de rede',
-        },
-      },
-    };
+    const msg = error instanceof Error ? error.message : String(error);
+    return { ok: false, status: 0, json: { error: { message: msg } } };
   }
 }
 
-interface TesteChave {
-  ok: boolean;
-  status: number;
-  erro?: string;
-  modelos?: string[];
-}
-
-async function testarChave(chave: string): Promise<TesteChave> {
-  const r = await chamarMeta('/models', chave);
-  if (r.ok) {
-    const dados = (r.json as { data?: { id?: string }[] } | null)?.data;
-    return {
-      ok: true,
-      status: r.status,
-      modelos: Array.isArray(dados)
-        ? dados
-            .map(m => m?.id)
-            .filter((id): id is string => typeof id === 'string')
-        : [],
-    };
-  }
-  const mensagem =
-    (r.json as { error?: { message?: string } } | null)?.error?.message ?? '';
-  return {
-    ok: false,
-    status: r.status,
-    erro: mensagem || `Erro ${r.status}`,
-  };
-}
-
-export default () => {
-  ipcMain.handle(
-    'agente:salvar-chave',
-    (_event, chaveBruta: unknown): { ok: boolean; erro?: string } => {
-      const chave = typeof chaveBruta === 'string' ? chaveBruta.trim() : '';
-      if (!chaveValida(chave)) {
-        return { ok: false, erro: 'formato' };
-      }
-      try {
-        gravarChave(chave);
-        return { ok: true };
-      } catch {
-        return { ok: false, erro: 'disco' };
-      }
-    },
-  );
-
-  ipcMain.handle(
-    'agente:ler-chave',
-    (): { conectado: boolean; mascarada?: string } => {
-      const chave = lerChave();
-      if (!chave) return { conectado: false };
-      return { conectado: true, mascarada: mascarar(chave) };
-    },
-  );
-
-  ipcMain.handle('agente:remover-chave', (): { ok: boolean } => {
-    removerChave();
-    return { ok: true };
-  });
-
-  ipcMain.handle(
-    'agente:testar-chave',
-    async (_event, chaveInformada?: unknown): Promise<TesteChave> => {
-      let chave: string | null = null;
-      if (typeof chaveInformada === 'string' && chaveInformada.trim()) {
-        const limpa = chaveInformada.trim();
-        if (!chaveValida(limpa)) {
-          return { ok: false, status: 400, erro: 'Formato de chave inválido.' };
+export class AgenteIpcHandler {
+  registrar(): void {
+    ipcMain.handle(
+      'agente:salvar-chave',
+      async (_event, chaveBruta: unknown) => {
+        const chave = String(chaveBruta ?? '').trim();
+        if (!chaveValida(chave)) {
+          return { ok: false, erro: 'INVALIDO' as const };
         }
-        chave = limpa;
-      } else {
-        chave = lerChave();
-      }
-      if (!chave) return { ok: false, status: 409, erro: 'sem-chave' };
-      return testarChave(chave);
-    },
-  );
+        const { criptografada } = gravarChave(chave);
+        return { ok: true as const, criptografada, sufixo: mascarar(chave) };
+      },
+    );
 
-  ipcMain.handle(
-    'agente:requisitar',
-    async (
-      _event,
-      pedido: { caminho?: unknown; corpo?: unknown } | undefined,
-    ): Promise<ResultadoApi> => {
-      const caminho = typeof pedido?.caminho === 'string' ? pedido.caminho : '';
-      if (!CAMINHOS_PERMITIDOS.has(caminho)) {
-        return {
-          ok: false,
-          status: 400,
-          json: { error: { message: 'Caminho não permitido.' } },
-        };
-      }
+    ipcMain.handle('agente:remover-chave', async () => {
+      removerChave();
+      return { ok: true as const };
+    });
+
+    ipcMain.handle('agente:ler-chave', async () => {
       const chave = lerChave();
-      if (!chave) {
-        return {
-          ok: false,
-          status: 409,
-          json: {
-            error: {
-              message: 'Nenhuma conta Meta conectada neste computador.',
-            },
-          },
-        };
-      }
-      return chamarMeta(caminho, chave, { corpo: pedido?.corpo });
-    },
-  );
-};
+      if (!chave) return { conectado: false as const };
+      return { conectado: true as const, sufixo: mascarar(chave) };
+    });
+
+    ipcMain.handle(
+      'agente:testar-chave',
+      async (_event, opts: { baseUrl?: unknown } = {}) => {
+        const chave = lerChave();
+        if (!chave) {
+          return {
+            ok: false as const,
+            status: 0,
+            erro: 'SEM_CHAVE' as const,
+          };
+        }
+        const baseUrl = normalizarBaseUrl(String(opts?.baseUrl ?? ''));
+        const r = await chamarApi(baseUrl, '/models', chave);
+        return { ok: r.ok, status: r.status, json: r.json };
+      },
+    );
+
+    ipcMain.handle(
+      'agente:requisitar',
+      async (
+        _event,
+        opts: {
+          baseUrl?: unknown;
+          caminho?: unknown;
+          metodo?: unknown;
+          corpo?: unknown;
+        },
+      ) => {
+        const chave = lerChave();
+        if (!chave) {
+          return {
+            ok: false,
+            status: 0,
+            json: { error: { message: 'SEM_CHAVE' } },
+          };
+        }
+        const caminho = String(opts?.caminho ?? '');
+        if (!ehCaminhoPermitido(caminho)) {
+          return {
+            ok: false,
+            status: 400,
+            json: { error: { message: 'Caminho não permitido.' } },
+          };
+        }
+        const baseUrl = normalizarBaseUrl(String(opts?.baseUrl ?? ''));
+        const metodo = opts?.metodo === 'GET' ? 'GET' : 'POST';
+        return chamarApi(baseUrl, caminho, chave, {
+          metodo,
+          corpo: opts?.corpo,
+        });
+      },
+    );
+  }
+}
+
+const handler = new AgenteIpcHandler();
+export default function agenteIpc() {
+  handler.registrar();
+}

@@ -1,6 +1,10 @@
 // Barrel do Agente IA (Muse, da Meta): cada pessoa conecta a própria conta.
 
-export { agenteStore, type MensagemAgente } from './agente';
+export {
+  agenteStore,
+  type MensagemChat,
+  type MensagemChat as MensagemAgente,
+} from './agente';
 export { agenteDrawer } from './drawer';
 export {
   executarFerramenta,

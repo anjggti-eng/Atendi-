@@ -1,132 +1,137 @@
-// Agente IA do Ateendi+ — cada pessoa conecta a PRÓPRIA conta Meta (Muse).
+// Agente de atendimento integrado ao Ateendi+.
 //
-// A chave da API (criada em dev.meta.ai) é salva pelo processo principal no
-// cofre do sistema e nunca volta para a interface: aqui só ficam o estado
-// "conectado", a chave mascarada, o modelo escolhido e o histórico do chat.
+// O agente conversa no formato OpenAI-compatible (/chat/completions) e pode
+// chamar "ferramentas" locais (listar fila, consultar FAQ, classificar,
+// rascunhar resposta). A chave fica no processo principal (safeStorage); aqui
+// no renderer só guardamos preferências (provedor, base URL, modelo).
 //
-// O loop é o clássico de tool calling (compatível com OpenAI/chat
-// completions): manda o histórico + ferramentas, executa as chamadas
-// localmente e devolve o resultado até o modelo fechar a resposta.
+// IMPORTANTE: a ferramenta de rascunho NUNCA envia mensagem. Ela só
+// pré-escreve no campo de digitação para o atendente confirmar (Enter).
 
-import { ipcRenderer } from 'electron';
 import { makeAutoObservable, runInAction } from 'mobx';
 
-import { FERRAMENTAS, executarFerramenta } from './ferramentas';
-import { MODELOS_MUSE, MODELO_PADRAO, modeloValido } from './modelos';
+import {
+  executarFerramenta,
+  FERRAMENTAS,
+  type FerramentaNome,
+} from './ferramentas';
+import {
+  obterProvedor,
+  PROVEDOR_PADRAO,
+  PROVEDORES,
+  type ProvedorAgente,
+} from './modelos';
 
 const KEY_MODELO = 'ateendi.agente.modelo';
-const KEY_HISTORICO = 'ateendi.agente.historico';
-const MAX_HISTORICO = 40;
-const MAX_ITERACOES = 6;
+const KEY_PROVEDOR = 'ateendi.agente.provedor';
+const KEY_BASE_URL = 'ateendi.agente.baseUrl';
+const MAX_PASSOS = 6;
 
-export interface MensagemAgente {
+export interface MensagemChat {
   id: string;
-  papel: 'user' | 'assistant';
-  conteudo: string;
-  criadoEm: number;
-  ferramentas?: string[];
-  erro?: boolean;
+  papel: 'usuario' | 'agente' | 'aviso';
+  texto: string;
+  ferramenta?: FerramentaNome;
 }
 
-interface RespostaChat {
-  ok: boolean;
-  status: number;
-  json: unknown;
+interface ToolCall {
+  id: string;
+  type: 'function';
+  function: { name: string; arguments: string };
 }
 
-interface MensagemApi {
-  role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string | null;
-  tool_calls?: {
-    id?: string;
-    type?: string;
-    function?: { name?: string; arguments?: string };
-  }[];
-  tool_call_id?: string;
-}
+type MsgApi =
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string | null; tool_calls?: ToolCall[] }
+  | { role: 'tool'; tool_call_id: string; content: string };
 
-const SYSTEM_PROMPT = `Você é o Agente Muse dentro do Ateendi+, um aplicativo desktop de atendimento com várias contas conectadas (WhatsApp, Telegram, Gmail e outros).
-Você ajuda o atendente a entender o que chegou, consultar a base de FAQ e preparar respostas.
+const SISTEMA = `Você é o agente de atendimento do Ateendi+.
+O Ateendi+ reúne contas de WhatsApp/Telegram/Instagram etc. em um só lugar.
+Você ajuda o atendente a: ver a fila de contas conectadas, consultar a base de FAQ,
+classificar mensagens e preparar respostas.
+
 Regras:
-- Responda em português do Brasil, curto e direto.
-- Não invente informação que não esteja nas ferramentas ou no que o usuário disse.
-- Use as ferramentas para ler a fila, consultar FAQs e classificar mensagens.
+- Responda em português, de forma curta e objetiva.
+- Use as ferramentas quando elas ajudarem (listar contas, consultar FAQ, classificar).
 - Para preparar uma resposta use rascunhar_resposta com o servico_id correto: ela apenas pré-escreve no campo de digitação da conta, e o atendente decide enviar (Enter). Nunca diga que a mensagem foi enviada.
-- Se a base não cobrir o assunto, diga que não há cobertura e sugira transbordo para um humano.
-- Não repita dados pessoais sem necessidade.`;
+- Se a base não cobrir o assunto, diga que não há cobertura e sugira atendimento humano.
+- Nunca invente dados que as ferramentas não retornaram.`;
 
-function idMensagem(): string {
-  return `agt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+function id(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function mascarar(chave: string): string {
-  if (chave.length <= 4) return '••••';
-  return `••••••••${chave.slice(-4)}`;
-}
-
-function lerModeloSalvo(): string {
+function ler(chave: string): string | null {
   try {
-    const salvo = localStorage.getItem(KEY_MODELO) ?? '';
-    return modeloValido(salvo) ? salvo : MODELO_PADRAO;
+    return localStorage.getItem(chave);
   } catch {
-    return MODELO_PADRAO;
+    return null;
   }
 }
 
-function lerHistorico(): MensagemAgente[] {
+function gravar(chave: string, valor: string): void {
   try {
-    const bruto = localStorage.getItem(KEY_HISTORICO);
-    if (!bruto) return [];
-    const lista = JSON.parse(bruto) as MensagemAgente[];
-    if (!Array.isArray(lista)) return [];
-    return lista.filter(
-      m =>
-        m &&
-        (m.papel === 'user' || m.papel === 'assistant') &&
-        typeof m.conteudo === 'string',
-    );
+    localStorage.setItem(chave, valor);
   } catch {
-    return [];
+    // segue sem persistir
   }
 }
 
-function formatarErroApi(r: RespostaChat | undefined): string {
-  if (!r) return 'Sem resposta do serviço.';
+function textoConteudo(conteudo: unknown): string {
+  if (typeof conteudo === 'string') return conteudo;
+  if (Array.isArray(conteudo)) {
+    return conteudo
+      .map(parte =>
+        parte && typeof parte === 'object' && 'text' in (parte as object)
+          ? String((parte as { text?: unknown }).text ?? '')
+          : '',
+      )
+      .join('');
+  }
+  return '';
+}
+
+function erroApi(r: { status: number; json: unknown }): string {
+  const corpo = r.json as { error?: { message?: string } } | null;
   const detalhe =
-    (r.json as { error?: { message?: string } } | null)?.error?.message ?? '';
+    corpo?.error && typeof corpo.error.message === 'string'
+      ? corpo.error.message
+      : '';
   if (r.status === 0) {
-    return `Não consegui falar com a Meta. Verifique a internet.${
+    return `Não consegui conectar ao provedor. Verifique a internet${
       detalhe ? ` (${detalhe})` : ''
-    }`;
+    }.`;
   }
   if (r.status === 401 || r.status === 403) {
-    return 'A Meta recusou a chave. Confira a chave ou crie outra em dev.meta.ai e reconecte.';
+    return 'O provedor recusou a chave. Confira se copiou inteira ou gere outra.';
   }
   if (r.status === 429) {
-    return 'Limite de uso da sua conta Meta atingido. Tente novamente em instantes.';
+    return 'Limite de uso da conta atingido. Tente de novo em instantes.';
   }
   if (r.status === 404) {
-    return `Modelo ou recurso não encontrado na Meta.${
-      detalhe ? ` (${detalhe})` : ''
-    }`;
+    return `Modelo ou endpoint não encontrado.${detalhe ? ` (${detalhe})` : ''}`;
   }
-  return `A Meta retornou erro ${r.status}.${detalhe ? ` ${detalhe}` : ''}`;
+  return `O provedor retornou erro ${r.status}.${detalhe ? ` ${detalhe}` : ''}`;
 }
 
 class AgenteStore {
+  aberto = false;
+
   conectado = false;
 
-  mascarada = '';
+  sufixoChave = '';
 
-  modelo = MODELO_PADRAO;
+  provedorId = PROVEDOR_PADRAO;
 
-  mensagens: MensagemAgente[] = [];
+  baseUrl = obterProvedor(PROVEDOR_PADRAO).baseUrl;
 
-  enviando = false;
+  modelo = obterProvedor(PROVEDOR_PADRAO).modeloPadrao;
 
-  testando = false;
+  mensagens: MensagemChat[] = [];
 
-  erro: string | null = null;
+  digitando = false;
+
+  erroConexao = '';
 
   statusConexao: 'desconhecido' | 'ok' | 'erro' = 'desconhecido';
 
@@ -134,326 +139,276 @@ class AgenteStore {
 
   constructor() {
     makeAutoObservable(this);
-    this.modelo = lerModeloSalvo();
-    this.mensagens = lerHistorico().slice(-MAX_HISTORICO);
   }
 
-  private persistir(): void {
-    try {
-      localStorage.setItem(
-        KEY_HISTORICO,
-        JSON.stringify(this.mensagens.slice(-MAX_HISTORICO)),
-      );
-    } catch {
-      // sem espaço/localStorage: segue só em memória
-    }
+  get provedor(): ProvedorAgente {
+    return obterProvedor(this.provedorId);
   }
 
-  async inicializar(): Promise<void> {
+  get provedores(): ProvedorAgente[] {
+    return PROVEDORES;
+  }
+
+  get podeEnviar(): boolean {
+    return this.conectado && !this.digitando;
+  }
+
+  get baseUrlEfetiva(): string {
+    const v = this.baseUrl.trim();
+    return v || this.provedor.baseUrl || obterProvedor(PROVEDOR_PADRAO).baseUrl;
+  }
+
+  iniciar(): void {
     if (this.inicializado) return;
     this.inicializado = true;
+    const provedor = ler(KEY_PROVEDOR);
+    if (provedor && obterProvedor(provedor).id === provedor) {
+      this.provedorId = provedor;
+    }
+    const base = ler(KEY_BASE_URL);
+    this.baseUrl = base ?? this.provedor.baseUrl;
+    const modelo = ler(KEY_MODELO);
+    this.modelo = modelo ?? this.provedor.modeloPadrao;
+    this.atualizarConexao();
+  }
+
+  async atualizarConexao(): Promise<void> {
     try {
-      const r = (await ipcRenderer.invoke('agente:ler-chave')) as {
-        conectado?: boolean;
-        mascarada?: string;
-      };
+      const r = await window['ferdium'].agenteLerChave();
       runInAction(() => {
-        this.conectado = Boolean(r?.conectado);
-        this.mascarada = r?.mascarada ?? '';
+        this.conectado = r.conectado;
+        this.sufixoChave = r.conectado ? r.sufixo : '';
+        if (!r.conectado) this.statusConexao = 'desconhecido';
       });
-      if (this.conectado) await this.testar();
     } catch {
-      // IPC indisponível (testes): mantém desconectado
+      // rodando fora do Electron (ex.: testes) — sem IPC.
     }
   }
 
-  setModelo(id: string): void {
-    if (!modeloValido(id)) return;
+  setAberto(valor: boolean): void {
+    this.aberto = valor;
+    if (valor) this.iniciar();
+  }
+
+  alternar(): void {
+    this.setAberto(!this.aberto);
+  }
+
+  definirProvedor(id: string): void {
+    const p = obterProvedor(id);
+    this.provedorId = p.id;
+    this.baseUrl = p.baseUrl;
+    if (!p.modelos.some(m => m.id === this.modelo)) {
+      this.modelo = p.modeloPadrao;
+    }
+    gravar(KEY_PROVEDOR, this.provedorId);
+    gravar(KEY_BASE_URL, this.baseUrl);
+    gravar(KEY_MODELO, this.modelo);
+  }
+
+  definirBaseUrl(valor: string): void {
+    this.baseUrl = valor;
+    gravar(KEY_BASE_URL, valor);
+  }
+
+  definirModelo(id: string): void {
     this.modelo = id;
+    gravar(KEY_MODELO, id);
+  }
+
+  async conectar(chave: string): Promise<boolean> {
+    this.erroConexao = '';
     try {
-      localStorage.setItem(KEY_MODELO, id);
-    } catch {
-      // ignora
-    }
-  }
-
-  get modeloAtual() {
-    return MODELOS_MUSE.find(m => m.id === this.modelo) ?? MODELOS_MUSE[0];
-  }
-
-  limparErro(): void {
-    this.erro = null;
-  }
-
-  /** Conecta a conta Meta do usuário (salva a chave no cofre e testa). */
-  async conectar(chave: string): Promise<{ ok: boolean; erro?: string }> {
-    const limpa = chave.trim();
-    this.erro = null;
-    this.testando = true;
-    try {
-      const salvo = (await ipcRenderer.invoke(
-        'agente:salvar-chave',
-        limpa,
-      )) as {
-        ok?: boolean;
-        erro?: string;
-      };
-      if (!salvo?.ok) {
-        const msg =
-          salvo?.erro === 'disco'
-            ? 'Não consegui salvar a chave no computador.'
-            : 'Chave inválida. Copie a chave inteira criada em dev.meta.ai (Model API → API keys).';
+      const salvo = await window['ferdium'].agenteSalvarChave(chave);
+      if (!salvo.ok) {
         runInAction(() => {
-          this.erro = msg;
+          this.erroConexao =
+            'Chave inválida. Cole a chave inteira da sua conta.';
         });
-        return { ok: false, erro: msg };
+        return false;
       }
-
-      const teste = (await ipcRenderer.invoke('agente:testar-chave')) as {
-        ok?: boolean;
-        status?: number;
-        erro?: string;
-      };
-
-      if (teste?.ok) {
-        runInAction(() => {
-          this.conectado = true;
-          this.mascarada = mascarar(limpa);
-          this.statusConexao = 'ok';
-        });
-        return { ok: true };
-      }
-
-      if (
-        teste?.status === 401 ||
-        teste?.status === 403 ||
-        teste?.status === 400
-      ) {
-        await ipcRenderer.invoke('agente:remover-chave');
-        const msg =
-          'A Meta recusou esta chave. Confira se copiou inteira ou crie outra em dev.meta.ai.';
+      // Valida contra o provedor antes de confirmar.
+      const teste = await window['ferdium'].agenteTestarChave({
+        baseUrl: this.baseUrlEfetiva,
+      });
+      if (!teste.ok) {
+        await window['ferdium'].agenteRemoverChave();
         runInAction(() => {
           this.conectado = false;
-          this.mascarada = '';
+          this.sufixoChave = '';
           this.statusConexao = 'erro';
-          this.erro = msg;
+          this.erroConexao =
+            teste.status === 0
+              ? 'Não consegui conectar ao provedor. Verifique a Base URL e a internet.'
+              : 'O provedor recusou esta chave. Confira se copiou inteira ou gere outra.';
         });
-        return { ok: false, erro: msg };
+        return false;
       }
-
-      if (teste?.status === 0) {
-        // Sem internet ou API fora do ar: guarda a chave e tenta de novo depois.
-        runInAction(() => {
-          this.conectado = true;
-          this.mascarada = mascarar(limpa);
-          this.statusConexao = 'desconhecido';
-        });
-        return { ok: true };
-      }
-
-      await ipcRenderer.invoke('agente:remover-chave');
-      const msg = `A Meta respondeu erro ${teste?.status ?? '?'}. Tente novamente.`;
       runInAction(() => {
-        this.erro = msg;
+        this.conectado = true;
+        this.sufixoChave = salvo.sufixo;
+        this.statusConexao = 'ok';
+        this.erroConexao = '';
       });
-      return { ok: false, erro: msg };
-    } catch {
-      const msg = 'Não consegui salvar a chave. Tente novamente.';
+      return true;
+    } catch (error) {
       runInAction(() => {
-        this.erro = msg;
+        this.erroConexao =
+          error instanceof Error ? error.message : String(error);
       });
-      return { ok: false, erro: msg };
-    } finally {
-      runInAction(() => {
-        this.testando = false;
-      });
+      return false;
     }
   }
 
   async desconectar(): Promise<void> {
     try {
-      await ipcRenderer.invoke('agente:remover-chave');
-    } catch {
-      // ignora
-    }
-    runInAction(() => {
-      this.conectado = false;
-      this.mascarada = '';
-      this.statusConexao = 'desconhecido';
-      this.erro = null;
-      this.mensagens = [];
-    });
-    this.persistir();
-  }
-
-  async testar(): Promise<boolean> {
-    this.testando = true;
-    try {
-      const r = (await ipcRenderer.invoke('agente:testar-chave')) as {
-        ok?: boolean;
-        status?: number;
-        erro?: string;
-      };
-      const ok = Boolean(r?.ok);
-      runInAction(() => {
-        this.statusConexao = ok
-          ? 'ok'
-          : r?.status === 401 || r?.status === 403
-            ? 'erro'
-            : this.statusConexao === 'ok'
-              ? 'ok'
-              : 'desconhecido';
-        if (!ok && r?.status && r.status !== 0) {
-          this.erro =
-            r.status === 401 || r.status === 403
-              ? 'A Meta recusou a chave. Reconecte sua conta.'
-              : `A Meta retornou erro ${r.status}.`;
-        }
-      });
-      return ok;
-    } catch {
-      return false;
+      await window['ferdium'].agenteRemoverChave();
     } finally {
       runInAction(() => {
-        this.testando = false;
+        this.conectado = false;
+        this.sufixoChave = '';
+        this.statusConexao = 'desconhecido';
       });
     }
-  }
-
-  limparConversa(): void {
-    this.mensagens = [];
-    this.erro = null;
-    this.persistir();
   }
 
   async enviar(texto: string): Promise<void> {
-    const limpo = texto.trim();
-    if (!limpo || this.enviando) return;
+    const pergunta = texto.trim();
+    if (!pergunta || this.digitando) return;
+    this.iniciar();
     if (!this.conectado) {
-      this.erro = 'Conecte sua conta Meta em Configurações → Agente IA.';
+      this.mensagens.push({
+        id: id(),
+        papel: 'aviso',
+        texto:
+          'Conecte sua conta/chave de LLM nas Configurações > Agente IA para começar.',
+      });
       return;
     }
 
-    this.erro = null;
-    const mensagemUsuario: MensagemAgente = {
-      id: idMensagem(),
-      papel: 'user',
-      conteudo: limpo,
-      criadoEm: Date.now(),
-    };
-    this.mensagens = [...this.mensagens, mensagemUsuario].slice(-MAX_HISTORICO);
-    this.persistir();
-    this.enviando = true;
-
-    const conversa: MensagemApi[] = [
-      { role: 'system', content: SYSTEM_PROMPT },
-      ...this.mensagens
-        .filter(m => !m.erro)
-        .slice(-20)
-        .map<MensagemApi>(m => ({
-          role: m.papel === 'user' ? 'user' : 'assistant',
-          content: m.conteudo,
-        })),
-    ];
-    const usadas: string[] = [];
-    let respostaFinal = '';
-    let erroFinal: string | null = null;
+    this.mensagens.push({ id: id(), papel: 'usuario', texto: pergunta });
+    this.digitando = true;
 
     try {
-      for (let passo = 0; passo <= MAX_ITERACOES; passo += 1) {
-        // Sequencial de propósito: o próximo passo depende das ferramentas
-        // executadas agora.
-        // eslint-disable-next-line no-await-in-loop
-        const r = (await ipcRenderer.invoke('agente:requisitar', {
-          caminho: '/chat/completions',
-          corpo: {
-            model: this.modelo,
-            messages: conversa,
-            tools: FERRAMENTAS,
-            tool_choice: 'auto',
-          },
-        })) as RespostaChat;
-
-        if (!r?.ok) {
-          erroFinal = formatarErroApi(r);
-          break;
-        }
-
-        const escolha = (
-          r.json as {
-            choices?: { message?: MensagemApi }[];
-          } | null
-        )?.choices?.[0]?.message;
-        if (!escolha) {
-          erroFinal = 'A Meta respondeu sem mensagem.';
-          break;
-        }
-
-        const chamadas = Array.isArray(escolha.tool_calls)
-          ? escolha.tool_calls
-          : [];
-
-        if (chamadas.length === 0) {
-          respostaFinal =
-            typeof escolha.content === 'string' ? escolha.content.trim() : '';
-          break;
-        }
-
-        conversa.push({
-          role: 'assistant',
-          content: escolha.content ?? null,
-          tool_calls: chamadas,
+      const resposta = await this.executarLoop(pergunta);
+      runInAction(() => {
+        this.mensagens.push({ id: id(), papel: 'agente', texto: resposta });
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.mensagens.push({
+          id: id(),
+          papel: 'aviso',
+          texto: error instanceof Error ? error.message : String(error),
         });
+      });
+    } finally {
+      runInAction(() => {
+        this.digitando = false;
+      });
+    }
+  }
 
-        for (const chamada of chamadas) {
-          const nome = chamada?.function?.name ?? '';
-          usadas.push(nome);
-          let args: unknown = {};
-          try {
-            args = JSON.parse(chamada?.function?.arguments || '{}');
-          } catch {
-            args = {};
-          }
-          const resultado = executarFerramenta(nome, args);
-          conversa.push({
-            role: 'tool',
-            tool_call_id: chamada?.id ?? '',
-            content: JSON.stringify(resultado),
-          });
+  private async executarLoop(pergunta: string): Promise<string> {
+    const historico: MsgApi[] = [
+      { role: 'system', content: SISTEMA },
+      ...this.mensagens
+        .filter(m => m.papel === 'usuario' || m.papel === 'agente')
+        .slice(-12)
+        .map(m => ({
+          role: (m.papel === 'usuario' ? 'user' : 'assistant') as
+            | 'user'
+            | 'assistant',
+          content: m.texto,
+        })),
+      { role: 'user', content: pergunta },
+    ];
+
+    for (let passo = 0; passo < MAX_PASSOS; passo += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      const r = await window['ferdium'].agenteRequisitar({
+        baseUrl: this.baseUrlEfetiva,
+        caminho: '/chat/completions',
+        metodo: 'POST',
+        corpo: {
+          model: this.modelo,
+          messages: historico,
+          tools: FERRAMENTAS,
+          tool_choice: 'auto',
+        },
+      });
+
+      if (!r.ok) throw new Error(erroApi(r));
+
+      const json = r.json as {
+        choices?: {
+          message?: { content?: unknown; tool_calls?: ToolCall[] };
+        }[];
+      };
+      const msg = json.choices?.[0]?.message;
+      if (!msg) throw new Error('Resposta vazia do provedor.');
+
+      const chamadas = msg.tool_calls ?? [];
+      if (chamadas.length === 0) {
+        const texto = textoConteudo(msg.content).trim();
+        return texto || 'Sem resposta.';
+      }
+
+      historico.push({
+        role: 'assistant',
+        content: textoConteudo(msg.content) || null,
+        tool_calls: chamadas,
+      });
+
+      for (const chamada of chamadas) {
+        const nome = chamada.function?.name as FerramentaNome;
+        let args: Record<string, unknown> = {};
+        try {
+          args = JSON.parse(chamada.function?.arguments || '{}');
+        } catch {
+          args = {};
         }
+        const resultado = executarFerramenta(nome, args);
+        runInAction(() => {
+          this.mensagens.push({
+            id: id(),
+            papel: 'aviso',
+            texto: this.rotuloFerramenta(nome),
+            ferramenta: nome,
+          });
+        });
+        historico.push({
+          role: 'tool',
+          tool_call_id: chamada.id,
+          content: JSON.stringify(resultado),
+        });
       }
-
-      if (!erroFinal && !respostaFinal) {
-        respostaFinal =
-          'Não consegui concluir a resposta. Tente pedir de forma mais direta.';
-      }
-    } catch {
-      erroFinal = 'Falha inesperada ao falar com o agente. Tente novamente.';
     }
 
-    const nova: MensagemAgente = erroFinal
-      ? {
-          id: idMensagem(),
-          papel: 'assistant',
-          conteudo: erroFinal,
-          criadoEm: Date.now(),
-          erro: true,
-        }
-      : {
-          id: idMensagem(),
-          papel: 'assistant',
-          conteudo: respostaFinal,
-          criadoEm: Date.now(),
-          ...(usadas.length > 0 ? { ferramentas: usadas } : {}),
-        };
+    return 'Cheguei ao limite de passos. Tente pedir de forma mais específica.';
+  }
 
-    runInAction(() => {
-      this.mensagens = [...this.mensagens, nova].slice(-MAX_HISTORICO);
-      this.enviando = false;
-      if (erroFinal) this.erro = erroFinal;
-    });
-    this.persistir();
+  private rotuloFerramenta(nome: FerramentaNome): string {
+    switch (nome) {
+      case 'listar_fila': {
+        return 'Consultando contas conectadas…';
+      }
+      case 'consultar_faq': {
+        return 'Consultando a base de FAQ…';
+      }
+      case 'classificar_mensagem': {
+        return 'Classificando a mensagem…';
+      }
+      case 'rascunhar_resposta': {
+        return 'Preparando rascunho no campo de digitação…';
+      }
+      default: {
+        return 'Executando ferramenta…';
+      }
+    }
   }
 }
 
 export const agenteStore = new AgenteStore();
+export { PROVEDORES } from './modelos';
+export type { ProvedorAgente, ModeloAgente } from './modelos';

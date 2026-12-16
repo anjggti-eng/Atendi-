@@ -14,6 +14,12 @@ import {
   carregarTransbordo,
 } from '../atendimento/storage';
 
+export type FerramentaNome =
+  | 'listar_fila'
+  | 'consultar_faq'
+  | 'classificar_mensagem'
+  | 'rascunhar_resposta';
+
 export interface FerramentaDefinicao {
   type: 'function';
   function: {
