@@ -10,9 +10,7 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
 
   useEffect(() => {
     let cleanup = () => {};
-    if (!n) {
-      setVisivel(false);
-    } else {
+    if (n) {
       setAtual(n);
       // entra
       const tIn = window.setTimeout(() => setVisivel(true), 30);
@@ -26,6 +24,8 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
         window.clearTimeout(tOut);
         window.clearTimeout(tDrop);
       };
+    } else {
+      setVisivel(false);
     }
     return cleanup;
   }, [n?.id]);
@@ -35,21 +35,30 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
   const texto = (atual.texto || '').trim();
   const curto = texto.length > 70 ? `${texto.slice(0, 70)}…` : texto;
 
+  const abrirConversa = () => {
+    try {
+      const ferdium = (window as any).ferdium;
+      if (atual.servico && ferdium?.actions?.service?.setActive) {
+        ferdium.actions.service.setActive({ serviceId: atual.servico });
+      }
+    } catch {
+      // sem janela/serviço
+    }
+    setVisivel(false);
+    window.setTimeout(() => atendimentoInbox.dispensarNotificacao(atual.id), 350);
+  };
+
   return (
     <button
       type="button"
       className={`atendimento-bubble ${visivel ? 'is-visivel' : ''} is-${atual.status.toLowerCase()}`}
-      onClick={() => {
-        setVisivel(false);
-        window.setTimeout(
-          () => atendimentoInbox.dispensarNotificacao(atual.id),
-          400,
-        );
-      }}
+      onClick={abrirConversa}
       aria-live="polite"
-      title={texto}
+      title={texto ? `Abrir conversa: ${texto}` : 'Abrir conversa'}
     >
-      <span className="atendimento-bubble__dot" aria-hidden="true" />
+      <span className="atendimento-bubble__dot" aria-hidden="true">
+        <span className="atendimento-bubble__dot-pulse" />
+      </span>
       <span className="atendimento-bubble__corpo">
         <span className="atendimento-bubble__nome">
           {atual.remetente || 'Nova mensagem'}
@@ -58,6 +67,7 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
           {curto || 'Nova mensagem recebida'}
         </span>
       </span>
+      <span className="atendimento-bubble__acao" aria-hidden="true">Ver</span>
     </button>
   );
 });
