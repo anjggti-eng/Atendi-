@@ -1,5 +1,6 @@
 import type { BrowserWindow } from 'electron';
 import type TrayIcon from '../../lib/Tray';
+import agente from './agente';
 import appIndicator from './appIndicator';
 // eslint-disable-next-line import/no-cycle
 import autoUpdate from './autoUpdate';
@@ -25,6 +26,7 @@ export default (params: {
   appIndicator(params);
   clipboard();
   midia();
+  agente();
   download(params);
   processManager();
   localServer(params);

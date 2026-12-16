@@ -47,6 +47,10 @@ const messages = defineMessages({
     id: 'settings.navigation.atendimento',
     defaultMessage: 'Atendimento',
   },
+  agente: {
+    id: 'settings.navigation.agente',
+    defaultMessage: 'Agente IA',
+  },
   licenca: {
     id: 'settings.navigation.licenca',
     defaultMessage: 'Licença',
@@ -194,6 +198,16 @@ class SettingsNavigation extends Component<IProps> {
           }
         >
           {intl.formatMessage(messages.atendimento)}
+        </NavLink>
+        <NavLink
+          to="/settings/agente"
+          className={({ isActive }) =>
+            isActive
+              ? 'settings-navigation__link is-active'
+              : 'settings-navigation__link'
+          }
+        >
+          {intl.formatMessage(messages.agente)}
         </NavLink>
         <NavLink
           to="/settings/licenca"

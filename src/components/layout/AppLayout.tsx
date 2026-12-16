@@ -16,6 +16,7 @@ import { Component as BasicAuth } from '../../features/basicAuth';
 import { Component as PublishDebugInfo } from '../../features/publishDebugInfo';
 import { Component as QuickSwitch } from '../../features/quickSwitch';
 import { updateVersionParse } from '../../helpers/update-helpers';
+import AgenteDrawer from '../agente/AgenteDrawer';
 import AtendimentoDrawer from '../atendimento/AtendimentoDrawer';
 import LicencaBloqueio from '../licenca/LicencaBloqueio';
 import InfoBar from '../ui/InfoBar';
@@ -218,6 +219,7 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
                 <QuickSwitch />
                 <PublishDebugInfo />
                 <AtendimentoDrawer />
+                <AgenteDrawer />
                 {services}
                 <Outlet />
               </div>

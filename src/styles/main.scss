@@ -39,6 +39,7 @@
 // Atendimento (FAQ + qualificacao de atendimento)
 @use './atendimento.scss';
 @use './licenca.scss';
+@use './agente.scss';
 
 // Ateendi+ graphite glass — truly last so equal-specificity overrides win
 @use './glass.scss';

@@ -5,6 +5,7 @@ import {
   mdiChevronDown,
   mdiChevronRight,
   mdiCog,
+  mdiCreationOutline,
   mdiDownload,
   mdiLock,
   mdiMenu,
@@ -32,6 +33,7 @@ import {
   todosToggleShortcutKey,
   workspaceToggleShortcutKey,
 } from '../../environment';
+import { agenteDrawer } from '../../features/agente';
 import { atendimentoDrawer } from '../../features/atendimento';
 import { todosStore } from '../../features/todos';
 import { todoActions } from '../../features/todos/actions';
@@ -85,6 +87,14 @@ const messages = defineMessages({
   closeAtendimento: {
     id: 'sidebar.closeAtendimento',
     defaultMessage: 'Close automatic replies',
+  },
+  openAgente: {
+    id: 'sidebar.openAgente',
+    defaultMessage: 'Abrir agente Muse',
+  },
+  closeAgente: {
+    id: 'sidebar.closeAgente',
+    defaultMessage: 'Fechar agente Muse',
   },
 });
 
@@ -299,6 +309,7 @@ class Sidebar extends Component<IProps, IState> {
           <button
             type="button"
             onClick={() => {
+              if (!atendimentoDrawer.aberto) agenteDrawer.fechar();
               atendimentoDrawer.toggle();
               this.updateToolTip();
             }}
@@ -313,6 +324,25 @@ class Sidebar extends Component<IProps, IState> {
             )}`}
           >
             <Icon icon={mdiMessageProcessingOutline} size={1.5} />
+          </button>
+        )}
+        {isMenuCollapsed ? null : (
+          <button
+            type="button"
+            onClick={() => {
+              if (!agenteDrawer.aberto) atendimentoDrawer.fechar();
+              agenteDrawer.toggle();
+              this.updateToolTip();
+            }}
+            className={`sidebar__button sidebar__button--agente${
+              agenteDrawer.aberto ? ' is-active' : ''
+            }`}
+            data-tooltip-id="tooltip-sidebar-button"
+            data-tooltip-content={`${intl.formatMessage(
+              agenteDrawer.aberto ? messages.closeAgente : messages.openAgente,
+            )}`}
+          >
+            <Icon icon={mdiCreationOutline} size={1.5} />
           </button>
         )}
         {!hideNotificationsButton && !isMenuCollapsed ? (
