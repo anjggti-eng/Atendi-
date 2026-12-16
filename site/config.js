@@ -1,7 +1,7 @@
 /* Dados gerais do site. Edite aqui a versão, a data, o contato e os preços. */
 window.ATEENDI_SITE = {
   nome: 'Ateendi+',
-  versao: '7.2.4-nightly.8',
+  versao: '7.2.4-nightly.12',
   versaoCurta: '7.2.4',
   plataforma: 'Windows 10/11 · 64 bits',
   lancamento: '2026-12-16',
@@ -12,8 +12,8 @@ window.ATEENDI_SITE = {
   /* Preços dos planos. Enquanto estiverem vazios, o site mostra
      "Sob consulta". Exemplo: '1': 'R$ 49,90'. */
   precos: {
-    1: '',
+    1: 'R$ 19,90',
     6: '',
-    12: '',
+    12: 'R$ 197',
   },
 };
