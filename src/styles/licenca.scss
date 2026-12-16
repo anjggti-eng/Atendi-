@@ -8,9 +8,10 @@
   inset: 0;
   z-index: 2147483000;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 24px;
+  overflow-y: auto;
   background: linear-gradient(
     160deg,
     rgba(14, 15, 18, 0.92) 0%,
@@ -24,6 +25,12 @@
 
 .licenca-bloqueio__card {
   width: min(440px, 100%);
+  // A base do app tem `html, body, div { height: 100% }`: sem estes overrides
+  // o card e o bloco do código esticam até a altura toda e empurram campo,
+  // botão e contato para fora da tela. `margin: auto 0` centraliza quando há
+  // espaço e deixa o overlay rolar quando a janela é baixa.
+  height: auto;
+  margin: auto 0;
   padding: 36px 34px 30px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
@@ -78,6 +85,7 @@
 
 // CÃ³digo do computador (amarraÃ§Ã£o da licenÃ§a) â€” overlay escuro
 .licenca-bloqueio__maquina {
+  height: auto;
   margin: 0 0 20px;
   padding: 14px 16px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -96,6 +104,7 @@
 }
 
 .licenca-bloqueio__maquina-linha {
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -230,6 +239,68 @@
   font-size: 12.5px;
   line-height: 1.55;
   color: rgba(244, 243, 255, 0.55);
+}
+
+// Janelas baixas (altura mínima do app = 500px): compacta o card para caber
+// inteiro sem esconder o campo/botão de ativação.
+@media (max-height: 680px) {
+  .licenca-bloqueio {
+    padding: 10px;
+  }
+
+  .licenca-bloqueio__card {
+    padding: 20px 28px 16px;
+  }
+
+  .licenca-bloqueio__logo {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+    border-radius: 13px;
+    font-size: 20px;
+  }
+
+  .licenca-bloqueio__titulo {
+    font-size: 21px;
+  }
+
+  .licenca-bloqueio__subtitulo {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .licenca-bloqueio__texto {
+    margin: 10px 0 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .licenca-bloqueio__maquina {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+  }
+
+  .licenca-bloqueio__maquina-linha {
+    margin: 6px 0 4px;
+  }
+
+  .licenca-bloqueio__campo {
+    gap: 4px;
+
+    input {
+      padding: 9px 12px;
+    }
+  }
+
+  .licenca-bloqueio__botao {
+    margin-top: 12px;
+    padding: 10px 14px;
+  }
+
+  .licenca-bloqueio__contato {
+    margin-top: 12px;
+    line-height: 1.45;
+  }
 }
 
 // ---- Aba "LicenÃ§a" das configuraÃ§Ãµes ----
