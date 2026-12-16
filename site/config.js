@@ -1,7 +1,7 @@
 /* Dados gerais do site. Edite aqui a versão, a data, o contato e os preços. */
 window.ATEENDI_SITE = {
   nome: 'Ateendi+',
-  versao: '7.2.4-nightly.7',
+  versao: '7.2.4-nightly.8',
   versaoCurta: '7.2.4',
   plataforma: 'Windows 10/11 · 64 bits',
   lancamento: '2026-12-16',
