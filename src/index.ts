@@ -254,14 +254,12 @@ const createWindow = () => {
         DEFAULT_APP_SETTINGS.accentColor,
       ) as string);
 
-  const linuxMainWindowConf = {
-    icon: asarPath(
-      join(
-        isDevMode ? `${__dirname}../src/` : __dirname,
-        'assets/images/icons/256x256.png',
-      ),
+  const windowIcon = asarPath(
+    join(
+      isDevMode ? `${__dirname}../src/` : __dirname,
+      'assets/images/icons/256x256.png',
     ),
-  };
+  );
 
   mainWindow = new BrowserWindow({
     x: posX,
@@ -271,6 +269,7 @@ const createWindow = () => {
     minWidth: 600,
     minHeight: 500,
     show: false,
+    icon: windowIcon,
     titleBarStyle: isMac ? 'hidden' : 'default',
     frame: isLinux,
     backgroundColor,
@@ -283,7 +282,6 @@ const createWindow = () => {
       contextIsolation: false,
       webviewTag: true,
     },
-    ...(isLinux ? linuxMainWindowConf : {}),
   });
 
   enableWebContents(mainWindow.webContents);
