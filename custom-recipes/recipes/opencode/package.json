@@ -1,0 +1,9 @@
+﻿{
+  "id": "opencode",
+  "name": "OpenCode",
+  "version": "1.0.0",
+  "license": "MIT",
+  "config": {
+    "serviceURL": "https://opencode.ai/"
+  }
+}

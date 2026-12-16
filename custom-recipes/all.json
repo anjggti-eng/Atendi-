@@ -1,0 +1,20 @@
+[
+  {
+    "featured": false,
+    "id": "muse",
+    "name": "Muse",
+    "version": "1.0.0",
+    "icons": {
+      "svg": "./recipes/muse/icon.svg"
+    }
+  },
+  {
+    "featured": false,
+    "id": "opencode",
+    "name": "OpenCode",
+    "version": "1.0.0",
+    "icons": {
+      "svg": "./recipes/opencode/icon.svg"
+    }
+  }
+]

@@ -1,0 +1,9 @@
+﻿{
+  "id": "muse",
+  "name": "Muse",
+  "version": "1.0.0",
+  "license": "MIT",
+  "config": {
+    "serviceURL": "https://muse.ai/"
+  }
+}

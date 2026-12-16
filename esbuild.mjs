@@ -42,6 +42,12 @@ const staticAssets = () => [
   }),
   copy({
     assets: {
+      from: ['./custom-recipes/archives/*.tar.gz'],
+      to: ['./recipes'],
+    },
+  }),
+  copy({
+    assets: {
       from: ['./src/**/*.json'],
       to: ['./'],
     },
@@ -73,6 +79,34 @@ const copyManualAssets = () => {
     gitBranch: buildInfo.gitBranch,
   };
   fsPkg.outputJsonSync(`${outDir}/buildInfo.json`, buildInfoData);
+};
+
+const readJson = p =>
+  JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+
+const mergeCustomRecipes = () => {
+  const customAll = 'custom-recipes/all.json';
+  const targetAll = `${outDir}/recipes/all.json`;
+  if (!fs.existsSync(customAll) || !fs.existsSync(targetAll)) return;
+  const base = readJson(targetAll);
+  const extra = readJson(customAll);
+  const byId = new Set(base.map(r => r.id));
+  for (const item of extra) {
+    if (!byId.has(item.id)) base.push(item);
+  }
+  base.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  fs.writeFileSync(targetAll, `${JSON.stringify(base, null, 2)}\n`);
+
+  // Copy custom recipe icons so catalog entries can reference local files.
+  for (const item of extra) {
+    const src = `custom-recipes/recipes/${item.id}/icon.svg`;
+    const dstDir = `${outDir}/recipes/${item.id}`;
+    if (fs.existsSync(src)) {
+      fs.mkdirSync(dstDir, { recursive: true });
+      fs.copyFileSync(src, `${dstDir}/icon.svg`);
+    }
+  }
+  log(chalk.blue(`Merged ${extra.length} custom recipes into all.json`));
 };
 
 const runEsbuild = async () => {
@@ -112,6 +146,7 @@ const runEsbuild = async () => {
         if (error) {
           log(chalk.red(`watch build failed: ${error}`));
         } else {
+          mergeCustomRecipes();
           log(chalk.blue('watch build success:'), result);
           livereload.reload();
         }
@@ -120,6 +155,7 @@ const runEsbuild = async () => {
     incremental: isDev,
     plugins: [sassPlugin(), ...staticAssets()],
   });
+  mergeCustomRecipes();
 
   if (isDev) {
     const serveResult = await esbuild.serve(
