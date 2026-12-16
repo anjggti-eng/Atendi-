@@ -1706,3 +1706,10 @@ button {
     gap: 6px 16px;
   }
 }
+
+
+/* checkout buttons */
+.plan__buy { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.plan__buy-label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.plan__buy-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan__buy .btn--small { padding: 9px 16px; font-size: 13px; }
