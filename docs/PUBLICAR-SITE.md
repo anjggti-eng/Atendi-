@@ -6,7 +6,6 @@ GitHub Release, e o site aponta para essas URLs.
 
 ```
 GitHub Release  ->  Ateendi-Setup-x64.exe
-                    Ateendi-Portable-x64.exe
                     Ateendi-Windows-x64.zip
                     SHA256SUMS.txt
                           ^
@@ -18,7 +17,7 @@ Vercel (site/)  ->  index.html, styles.css, script.js, assets/
 ## 1. Gerar o build (x64, local)
 
 ```powershell
-node ./node_modules/electron-builder/cli.js --win nsis:x64 portable:x64 zip:x64 --x64 --publish never
+node ./node_modules/electron-builder/cli.js --win nsis:x64 zip:x64 --x64 --publish never
 ```
 
 ## 2. Copiar para o site e publicar o Release
@@ -32,7 +31,7 @@ node scripts\publicar-release.js
   calcula SHA-256, regrava `site/downloads.js`, `SHA256SUMS.txt` e a versão
   em `site/config.js`. As URLs de download saem apontando para
   `https://github.com/anjggti-eng/Atendi-/releases/download/v<versao>/...`.
-- `publicar-release.js` cria/localiza o Release da versão e envia os quatro
+- `publicar-release.js` cria/localiza o Release da versão e envia os três
   arquivos. Ele usa a credencial do git (`git push` precisa funcionar); o
   token nunca é impresso.
 
@@ -69,7 +68,7 @@ automático.
 ## 5. Checklist antes de divulgar
 
 - [ ] `site/downloads.js` com as URLs do Release da versão atual.
-- [ ] Os quatro links baixando (`Ateendi-*.exe`, `.zip`, `SHA256SUMS.txt`).
+- [ ] Os três links baixando (`Ateendi-Setup-x64.exe`, `Ateendi-Windows-x64.zip`, `SHA256SUMS.txt`).
 - [ ] SHA-256 do arquivo baixado igual ao do site.
 - [ ] `contato` e `precos` preenchidos em `site/config.js` (opcional).
 - [ ] Prints em `site/assets/` sem dados de conversa.

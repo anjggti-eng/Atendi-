@@ -5,7 +5,7 @@
 #
 # O que faz:
 #   1. le a versao do package.json;
-#   2. copia AutoSetup/Portable/ZIP de out\ para site\downloads\ com nomes limpos;
+#   2. copia AutoSetup/ZIP de out\ para site\downloads\ com nomes limpos;
 #   3. calcula SHA-256 e grava SHA256SUMS.txt;
 #   4. reescreve site\downloads.js e ajusta a versao em site\config.js.
 #
@@ -50,7 +50,6 @@ New-Item -ItemType Directory -Path $Destino -Force | Out-Null
 
 $mapa = @(
   @{ chave = 'setup'; padrao = 'Ateendi+-win-AutoSetup-*-x64.exe'; nome = 'Ateendi-Setup-x64.exe' },
-  @{ chave = 'portable'; padrao = 'Ateendi+-win-Portable-*-x64.exe'; nome = 'Ateendi-Portable-x64.exe' },
   @{ chave = 'zip'; padrao = 'Ateendi+-win-Installer-*-x64.zip'; nome = 'Ateendi-Windows-x64.zip' }
 )
 

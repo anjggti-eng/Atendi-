@@ -1,10 +1,10 @@
 /* Dados gerais do site. Edite aqui a versão, a data, o contato e os preços. */
 window.ATEENDI_SITE = {
   nome: 'Ateendi+',
-  versao: '7.2.4-nightly.5',
+  versao: '7.2.4-nightly.6',
   versaoCurta: '7.2.4',
   plataforma: 'Windows 10/11 · 64 bits',
-  lancamento: '2026-12-10',
+  lancamento: '2026-12-16',
   /* Deixe vazio para esconder o botão "Falar com o suporte". */
   contato: '',
   repositorio: 'https://github.com/anjggti-eng/Atendi-.git',

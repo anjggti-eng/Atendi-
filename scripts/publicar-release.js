@@ -24,7 +24,6 @@ const PASTA_DOWNLOADS = path.join(RAIZ, 'site', 'downloads');
 
 const ARQUIVOS = [
   'Ateendi-Setup-x64.exe',
-  'Ateendi-Portable-x64.exe',
   'Ateendi-Windows-x64.zip',
   'SHA256SUMS.txt',
 ];
@@ -175,7 +174,6 @@ function enviar(uploadUrlTemplate, caminhoArquivo, nome) {
         'Instaladores oficiais do Ateendi+ (Windows 10/11 - 64 bits).',
         '',
         '- **Setup** - instalador NSIS com atalhos.',
-        '- **Portable** - executavel unico, sem instalacao.',
         '- **ZIP** - pasta descompactada.',
         '',
         'Confira o SHA-256 em `SHA256SUMS.txt` e no site oficial.',

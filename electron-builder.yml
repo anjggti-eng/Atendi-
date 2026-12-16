@@ -38,10 +38,6 @@ nsis:
   menuCategory: "Ateendi+"
   artifactName: "${productName}-${os}-AutoSetup-${version}-${arch}.${ext}"
 
-portable:
-  artifactName: "${productName}-${os}-Portable-${version}-${arch}.${ext}"
-  unpackDirName: "Ateendi+-Unpacked"
-
 dmg:
   background: ./build-helpers/images/dmgInstaller.tiff
   icon: ./build-helpers/images/icon.icns
@@ -104,8 +100,6 @@ win:
   icon: ./build-helpers/images/icon.ico
   target:
     - target: nsis
-      arch: [x64, arm64]
-    - target: portable
       arch: [x64, arm64]
     # Temporary ARM64 ZIP build
     - target: zip
