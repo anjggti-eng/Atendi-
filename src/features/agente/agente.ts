@@ -11,15 +11,15 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 
 import {
-  executarFerramenta,
   FERRAMENTAS,
   type FerramentaNome,
+  executarFerramenta,
 } from './ferramentas';
 import {
-  obterProvedor,
-  PROVEDOR_PADRAO,
   PROVEDORES,
+  PROVEDOR_PADRAO,
   type ProvedorAgente,
+  obterProvedor,
 } from './modelos';
 
 const KEY_MODELO = 'ateendi.agente.modelo';

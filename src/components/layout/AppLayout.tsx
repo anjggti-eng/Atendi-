@@ -17,6 +17,7 @@ import { Component as PublishDebugInfo } from '../../features/publishDebugInfo';
 import { Component as QuickSwitch } from '../../features/quickSwitch';
 import { updateVersionParse } from '../../helpers/update-helpers';
 import AgenteDrawer from '../agente/AgenteDrawer';
+import NotificacaoBubble from '../atendimento/NotificacaoBubble';
 import AtendimentoDrawer from '../atendimento/AtendimentoDrawer';
 import LicencaBloqueio from '../licenca/LicencaBloqueio';
 import InfoBar from '../ui/InfoBar';
@@ -220,6 +221,7 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
                 <PublishDebugInfo />
                 <AtendimentoDrawer />
                 <AgenteDrawer />
+                <NotificacaoBubble />
                 {services}
                 <Outlet />
               </div>

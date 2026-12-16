@@ -42,6 +42,15 @@ export interface MensagemEntrante {
   ticketId: string | null;
 }
 
+export interface NotificacaoAtendimento {
+  id: string;
+  remetente: string;
+  servico: string;
+  texto: string;
+  status: StatusMensagem;
+  em: number;
+}
+
 function lerJson<T>(chave: string, padrao: T): T {
   try {
     const bruto = localStorage.getItem(chave);
@@ -66,6 +75,9 @@ class AtendimentoInbox {
 
   /** Última resposta que falhou ao ser escrita no webview (tela fechada etc.). */
   ultimoErro: string | null = null;
+
+  /** Notificação flutuante da última mensagem recebida. */
+  notificacao: NotificacaoAtendimento | null = null;
 
   constructor() {
     makeAutoObservable(this);
@@ -161,6 +173,14 @@ class AtendimentoInbox {
 
     this.mensagens = [item, ...this.mensagens].slice(0, LIMITE_FILA);
     this.persistir();
+    this.notificacao = {
+      id: item.id,
+      remetente: item.remetente,
+      servico: item.servico,
+      texto: item.texto,
+      status: item.status,
+      em: Date.now(),
+    };
 
     if (status !== 'RESPONDIDO') return null;
     if (!respostaEnviada && !midia) return null;
@@ -183,6 +203,10 @@ class AtendimentoInbox {
   limpar(): void {
     this.mensagens = [];
     this.persistir();
+  }
+
+  dispensarNotificacao(id?: string): void {
+    if (!id || this.notificacao?.id === id) this.notificacao = null;
   }
 
   get pendentes(): MensagemEntrante[] {

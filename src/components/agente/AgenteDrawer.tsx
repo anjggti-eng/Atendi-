@@ -428,7 +428,9 @@ const AgenteDrawer = ({ actions }: Partial<StoresProps>) => {
             <button
               type="button"
               className="agente-drawer__acao"
-              onClick={() => { agenteStore.mensagens = []; }}
+              onClick={() => {
+                agenteStore.mensagens = [];
+              }}
               disabled={enviando}
             >
               <Icon icon={mdiTrashCanOutline} size={0.95} />

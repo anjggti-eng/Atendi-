@@ -617,3 +617,78 @@
     line-height: 1;
   }
 }
+
+// Notificação flutuante (bubble) de nova mensagem
+.atendimento-bubble {
+  position: fixed;
+  right: 22px;
+  bottom: 92px;
+  z-index: 90050;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+  padding: 12px 18px 12px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-panel-strong);
+  color: inherit;
+  box-shadow: var(--glass-shadow), var(--glass-rim-soft);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  cursor: pointer;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s var(--glass-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+  pointer-events: none;
+}
+
+.atendimento-bubble.is-visivel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.atendimento-bubble__dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 999px;
+  background: #7d93ad;
+  box-shadow: 0 0 0 4px rgba(125, 147, 173, 0.16);
+}
+
+.atendimento-bubble.is-respondido .atendimento-bubble__dot {
+  background: #7fb08a;
+  box-shadow: 0 0 0 4px rgba(127, 176, 138, 0.18);
+}
+
+.atendimento-bubble.is-transbordado .atendimento-bubble__dot {
+  background: #d2a86a;
+  box-shadow: 0 0 0 4px rgba(210, 168, 106, 0.18);
+}
+
+.atendimento-bubble__corpo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.atendimento-bubble__nome {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.atendimento-bubble__texto {
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
