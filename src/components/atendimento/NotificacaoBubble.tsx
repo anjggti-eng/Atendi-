@@ -37,7 +37,7 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
 
   const abrirConversa = () => {
     try {
-      const ferdium = (window as any).ferdium;
+      const { ferdium } = window as any;
       if (atual.servico && ferdium?.actions?.service?.setActive) {
         ferdium.actions.service.setActive({ serviceId: atual.servico });
       }
@@ -45,7 +45,10 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
       // sem janela/serviço
     }
     setVisivel(false);
-    window.setTimeout(() => atendimentoInbox.dispensarNotificacao(atual.id), 350);
+    window.setTimeout(
+      () => atendimentoInbox.dispensarNotificacao(atual.id),
+      350,
+    );
   };
 
   return (
@@ -67,7 +70,9 @@ const NotificacaoBubble = observer(function NotificacaoBubble() {
           {curto || 'Nova mensagem recebida'}
         </span>
       </span>
-      <span className="atendimento-bubble__acao" aria-hidden="true">Ver</span>
+      <span className="atendimento-bubble__acao" aria-hidden="true">
+        Ver
+      </span>
     </button>
   );
 });

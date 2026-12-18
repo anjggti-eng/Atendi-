@@ -15,7 +15,7 @@
 
   function preencherTextos() {
     document.querySelectorAll('[data-version]').forEach(function (el) {
-      el.textContent = site.versaoCurta || site.versao || el.textContent;
+      el.textContent = site.versao || site.versaoCurta || el.textContent;
     });
 
     var ano = new Date().getFullYear();
@@ -66,7 +66,7 @@
       var versao = document.querySelector(
         '[data-meta="' + chave + '.version"]'
       );
-      if (versao) versao.textContent = site.versaoCurta || site.versao || '';
+      if (versao) versao.textContent = site.versao || site.versaoCurta || '';
     });
   }
 
