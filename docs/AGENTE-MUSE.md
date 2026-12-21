@@ -46,6 +46,23 @@ renderer, com os mesmos dados que o painel de atendimento usa:
 O agente só rascunha: o envio continua sendo decisão humana (Enter na conta).
 O loop de conversa faz no máximo 7 idas ao modelo por mensagem.
 
+## Copiloto na bolha
+
+Quando chega uma mensagem, a bolha flutuante resume o que aconteceu e oferece
+ações — sem enviar nada sozinha:
+
+- **Resposta pré-configurada ou FAQ** cobriu o assunto: a bolha mostra o selo
+  de resposta pronta e o rascunho que já pode ser pré-escrito, sem gastar
+  tokens.
+- **Transbordo** com o copiloto ligado (Configurações → Atendimento →
+  Automático) e uma chave conectada: o agente analisa em segundo plano e
+  preenche a bolha com um resumo de uma linha e um rascunho sugerido.
+- **Transbordo sem chave**: a bolha segue só com o motivo e o ticket gerado.
+
+Botões: **Ver** abre a conversa; **Usar rascunho** pré-escreve o texto no campo
+para revisão e Enter; **Transbordar** abre um ticket manual. A bolha pausa o
+fechamento automático enquanto está em foco ou sob o mouse.
+
 ## Privacidade e custos
 
 - O uso de cada provedor é cobrado (ou limitado) na conta de cada usuário.
@@ -57,7 +74,9 @@ O loop de conversa faz no máximo 7 idas ao modelo por mensagem.
 
 - `test/features/agente/agente.test.ts` cobre catálogo de provedores/modelos,
   definição das ferramentas e execução local (fila, FAQ, classificação,
-  rascunho).
+  rascunho). `test/features/agente/copiloto.test.ts` cobre o parser da sugestão
+  e a análise do copiloto; `test/features/atendimento/inbox.test.ts` cobre a
+  bolha, o "Usar rascunho" e o transbordo manual.
 - IPC em `src/electron/ipc-api/agente.ts`: `agente:salvar-chave`,
   `agente:ler-chave`, `agente:remover-chave`, `agente:testar-chave` e
   `agente:requisitar` (apenas `/models` e `/chat/completions`).

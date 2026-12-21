@@ -2,6 +2,7 @@ import { observer } from 'mobx-react';
 import { useEffect, useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 import type { StoresProps } from '../../../@types/ferdium-components.types';
+import { agenteStore } from '../../../features/agente';
 import {
   type BaseConfig,
   BaseInvalida,
@@ -317,6 +318,50 @@ const messages = defineMessages({
     id: 'settings.atendimento.autoCopiado',
     defaultMessage: 'Resposta copiada.',
   },
+  // copiloto na bolha
+  autoUsarRascunho: {
+    id: 'settings.atendimento.autoUsarRascunho',
+    defaultMessage: 'Usar rascunho',
+  },
+  autoRascunhoPronto: {
+    id: 'settings.atendimento.autoRascunhoPronto',
+    defaultMessage:
+      'Rascunho pré-escrito na conversa — revise e aperte Enter para enviar.',
+  },
+  autoTransbordar: {
+    id: 'settings.atendimento.autoTransbordar',
+    defaultMessage: 'Transbordar',
+  },
+  autoCopilotoRotulo: {
+    id: 'settings.atendimento.autoCopilotoRotulo',
+    defaultMessage: 'Copiloto',
+  },
+  autoRascunhoRotulo: {
+    id: 'settings.atendimento.autoRascunhoRotulo',
+    defaultMessage: 'Rascunho',
+  },
+  copilotoTitulo: {
+    id: 'settings.atendimento.copilotoTitulo',
+    defaultMessage: 'Copiloto na bolha',
+  },
+  copilotoTexto: {
+    id: 'settings.atendimento.copilotoTexto',
+    defaultMessage:
+      'Quando chega uma mensagem que a base de FAQ não cobre e você tem uma chave de IA conectada, o agente prepara um resumo e um rascunho de resposta na bolha. Você escolhe: usar o rascunho (só pré-escreve no campo — o envio continua no Enter), transbordar ou abrir a conversa.',
+  },
+  copilotoLigado: {
+    id: 'settings.atendimento.copilotoLigado',
+    defaultMessage: 'Copiloto ligado',
+  },
+  copilotoDesligado: {
+    id: 'settings.atendimento.copilotoDesligado',
+    defaultMessage: 'Copiloto desligado',
+  },
+  copilotoSemChave: {
+    id: 'settings.atendimento.copilotoSemChave',
+    defaultMessage:
+      'Conecte sua chave em Configurações > Agente IA para o copiloto gerar rascunhos nas mensagens que transbordam.',
+  },
   // respostas pré-configuradas
   resIntro: {
     id: 'settings.atendimento.resIntro',
@@ -536,6 +581,11 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
   const [fluxos, setFluxos] = useState<FluxoResposta[]>([]);
   const [editandoResposta, setEditandoResposta] =
     useState<FluxoResposta | null>(null);
+
+  // Garante que o status de conexão do Agente IA esteja carregado aqui.
+  useEffect(() => {
+    agenteStore.iniciar();
+  }, []);
 
   // Recarrega a configuração do escopo selecionado (por app)
   useEffect(() => {
@@ -883,6 +933,37 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
               </button>
             </div>
 
+            <div className="atendimento__copiloto">
+              <div className="atendimento__copiloto-topo">
+                <strong>{intl.formatMessage(messages.copilotoTitulo)}</strong>
+                <button
+                  type="button"
+                  className={`franz-form__button${
+                    atendimentoInbox.copilotoAtivo
+                      ? ''
+                      : ' franz-form__button--secondary'
+                  }`}
+                  onClick={() =>
+                    atendimentoInbox.setCopilotoAtivo(
+                      !atendimentoInbox.copilotoAtivo,
+                    )
+                  }
+                >
+                  {atendimentoInbox.copilotoAtivo
+                    ? intl.formatMessage(messages.copilotoLigado)
+                    : intl.formatMessage(messages.copilotoDesligado)}
+                </button>
+              </div>
+              <p className="settings__message">
+                {intl.formatMessage(messages.copilotoTexto)}
+              </p>
+              {atendimentoInbox.copilotoAtivo && !agenteStore.conectado && (
+                <p className="atendimento__faq-palavras">
+                  {intl.formatMessage(messages.copilotoSemChave)}
+                </p>
+              )}
+            </div>
+
             {atendimentoInbox.mensagens.length === 0 && (
               <p className="settings__message">
                 {intl.formatMessage(messages.autoVazio)}
@@ -934,7 +1015,49 @@ const AtendimentoDashboard = ({ stores }: IProps) => {
                       </p>
                     )}
 
+                    {m.resumo && (
+                      <p className="atendimento__faq-palavras">
+                        <strong>
+                          {intl.formatMessage(messages.autoCopilotoRotulo)}:
+                        </strong>{' '}
+                        {m.resumo}
+                      </p>
+                    )}
+
+                    {m.rascunho && m.rascunho !== m.respostaEnviada && (
+                      <p className="atendimento__faq-palavras">
+                        <strong>
+                          {intl.formatMessage(messages.autoRascunhoRotulo)}:
+                        </strong>{' '}
+                        {m.rascunho}
+                      </p>
+                    )}
+
                     <div className="atendimento__acoes">
+                      {atendimentoInbox.rascunhoDe(m.id) && (
+                        <button
+                          type="button"
+                          className="franz-form__button"
+                          onClick={() => {
+                            if (atendimentoInbox.usarRascunho(m.id)) {
+                              setAviso(
+                                intl.formatMessage(messages.autoRascunhoPronto),
+                              );
+                            }
+                          }}
+                        >
+                          {intl.formatMessage(messages.autoUsarRascunho)}
+                        </button>
+                      )}
+                      {m.status !== 'TRANSBORDADO' && (
+                        <button
+                          type="button"
+                          className="franz-form__button franz-form__button--secondary"
+                          onClick={() => atendimentoInbox.transbordar(m.id)}
+                        >
+                          {intl.formatMessage(messages.autoTransbordar)}
+                        </button>
+                      )}
                       {m.respostaEnviada && (
                         <button
                           type="button"

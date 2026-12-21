@@ -57,6 +57,18 @@ Regras:
 - Se a base não cobrir o assunto, diga que não há cobertura e sugira atendimento humano.
 - Nunca invente dados que as ferramentas não retornaram.`;
 
+const SISTEMA_COPILOTO = `Você é o copiloto de atendimento do Ateendi+.
+Recebe uma mensagem que NÃO foi coberta pela base de FAQ local e precisa de atenção humana.
+Sua tarefa é apenas sugerir, em JSON, um resumo curto e um rascunho de resposta para o atendente revisar.
+Regras:
+- Responda em português do Brasil.
+- Responda SOMENTE com um objeto JSON válido, sem markdown: {"resumo":"...","rascunho":"..."}.
+- "resumo": uma linha com no máximo 90 caracteres, dizendo o que o cliente quer.
+- "rascunho": resposta curta e educada para o atendente revisar antes de enviar.
+- Nunca prometa prazos, reembolsos, descontos ou ações que não foram confirmados.
+- Se faltarem dados, pergunte de forma objetiva ou avise que a equipe vai responder.
+- Nunca diga que a mensagem já foi enviada nem invente informações.`;
+
 function id(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -89,6 +101,44 @@ function textoConteudo(conteudo: unknown): string {
       .join('');
   }
   return '';
+}
+
+/**
+ * Interpreta a resposta do provedor para o copiloto: aceita JSON puro, JSON
+ * dentro de bloco markdown ou, na falta de JSON, o texto inteiro como
+ * rascunho (o humano sempre revisa antes de enviar).
+ */
+export function interpretarSugestaoCopiloto(
+  texto: string,
+): { resumo: string; rascunho: string } | null {
+  const bruto = (texto || '').trim();
+  if (!bruto) return null;
+
+  let conteudo = bruto;
+  const cerca = conteudo.match(/```(?:json)?\s*([\S\s]*?)```/i);
+  if (cerca?.[1]) conteudo = cerca[1].trim();
+
+  const inicio = conteudo.indexOf('{');
+  const fim = conteudo.lastIndexOf('}');
+  if (inicio >= 0 && fim > inicio) {
+    try {
+      const obj = JSON.parse(conteudo.slice(inicio, fim + 1)) as {
+        resumo?: unknown;
+        rascunho?: unknown;
+      };
+      const resumo =
+        typeof obj.resumo === 'string' ? obj.resumo.trim().slice(0, 140) : '';
+      const rascunho =
+        typeof obj.rascunho === 'string'
+          ? obj.rascunho.trim().slice(0, 900)
+          : '';
+      if (resumo || rascunho) return { resumo, rascunho };
+    } catch {
+      // não era JSON válido: cai no fallback abaixo
+    }
+  }
+
+  return { resumo: '', rascunho: bruto.slice(0, 900) };
 }
 
 function erroApi(r: { status: number; json: unknown }): string {
@@ -307,6 +357,54 @@ class AgenteStore {
         this.digitando = false;
       });
     }
+  }
+
+  /**
+   * Copiloto na bolha: para uma mensagem que transbordou, pede à LLM
+   * conectada um resumo de 1 linha e um rascunho de resposta. Devolve null
+   * quando o usuário não tem chave conectada (a bolha segue sem rascunho).
+   * O rascunho nunca é enviado: só pré-escreve no campo após o humano clicar.
+   */
+  async analisarParaCopiloto(entrada: {
+    remetente: string;
+    mensagem: string;
+    intencao: string;
+    urgencia: string;
+    motivo: string | null;
+  }): Promise<{ resumo: string; rascunho: string } | null> {
+    this.iniciar();
+    await this.atualizarConexao();
+    if (!this.conectado) return null;
+
+    const r = await window['ferdium'].agenteRequisitar({
+      baseUrl: this.baseUrlEfetiva,
+      caminho: '/chat/completions',
+      metodo: 'POST',
+      corpo: {
+        model: this.modelo,
+        temperature: 0.2,
+        messages: [
+          { role: 'system', content: SISTEMA_COPILOTO },
+          {
+            role: 'user',
+            content: JSON.stringify({
+              remetente: entrada.remetente,
+              mensagem: entrada.mensagem,
+              intencao: entrada.intencao,
+              urgencia: entrada.urgencia,
+              motivo_transbordo: entrada.motivo,
+            }),
+          },
+        ],
+      },
+    });
+    if (!r.ok) throw new Error(erroApi(r));
+
+    const json = r.json as {
+      choices?: { message?: { content?: unknown } }[];
+    };
+    const texto = textoConteudo(json.choices?.[0]?.message?.content).trim();
+    return interpretarSugestaoCopiloto(texto);
   }
 
   private async executarLoop(pergunta: string): Promise<string> {

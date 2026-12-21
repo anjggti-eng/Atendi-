@@ -14,7 +14,9 @@ import TouchBarFactory from './lib/TouchBar';
 import storeFactory from './stores';
 
 import I18N from './I18n';
+import { agenteStore } from './features/agente/agente';
 import { criarAgenteBridge } from './features/agente/bridge';
+import { definirAnalisadorCopiloto } from './features/atendimento/inbox';
 import FerdiumRoutes from './routes';
 
 // Basic electron Setup
@@ -51,6 +53,14 @@ window.addEventListener('load', () => {
       root.render(preparedApp);
     },
   };
+
+  // Agente IA + Copiloto na bolha: inicializa a conexão no boot e pluga a
+  // análise em segundo plano das mensagens que transbordam.
+  agenteStore.iniciar();
+  definirAnalisadorCopiloto(entrada =>
+    agenteStore.analisarParaCopiloto(entrada),
+  );
+
   window['ferdium'].render();
 });
 
