@@ -1,26 +1,32 @@
-# Agente Muse (Meta Model API)
+# Agente IA integrado
 
-O Agente Muse é o assistente opcional dentro do Ateendi+. Ele fica na barra
-lateral (ícone de brilho) e ajuda o atendente a ler a fila do atendimento,
-consultar a base de FAQ, classificar mensagens e **rascunhar** respostas.
+O Agente é o assistente opcional dentro do Ateendi+. Ele fica na barra lateral
+(ícone de brilho) e ajuda o atendente a ler a fila do atendimento, consultar a
+base de FAQ, classificar mensagens e **rascunhar** respostas.
 
-## Cada pessoa conecta a própria conta Meta
+## Cada pessoa conecta a própria conta/chave
 
-O app não inclui chave de API e não intermedia as chamadas. Cada usuário cria a
-própria chave no painel da Meta Model API (`https://dev.meta.ai` → Model API →
-API keys) e conecta em **Configurações → Agente IA**.
+O app não inclui chave de API e não intermedia as chamadas. Cada usuário conecta
+o provedor que preferir em **Configurações → Agente IA**:
+
+- **Groq (padrão, grátis)** — `https://console.groq.com/keys`
+- **Google Gemini (grátis)** — `https://aistudio.google.com/apikey`
+- **Meta (Muse API)** — `https://dev.meta.ai`
+- **OpenRouter** — `https://openrouter.ai/keys`
+- **Outro (OpenAI-compatible)** — informe Base URL, chave e modelo
+
+Todos usam a API no formato OpenAI-compatible (`/chat/completions`).
 
 - A chave é salva pelo processo principal do Electron com `safeStorage`
   (DPAPI no Windows, Keychain no macOS, libsecret no Linux) no arquivo
   `agente-meta.bin` dentro da pasta de dados do app.
 - O renderer nunca recebe a chave inteira: só o estado conectado e os quatro
   últimos caracteres (`••••••••abcd`).
-- As chamadas vão do computador do usuário direto para `https://api.meta.ai/v1`
-  (Chat Completions). Nenhum servidor do Ateendi+ participa.
-- Modelo padrão: `muse-spark-1.3`. O catálogo em `src/features/agente/modelos.ts`
-  também oferece `muse-ember-1.0` e `muse-wonder-1.0`.
-- O histórico da conversa e o modelo escolhido ficam no `localStorage` do app,
-  apenas neste computador.
+- As chamadas vão do computador do usuário direto para o provedor escolhido.
+  Nenhum servidor do Ateendi+ participa.
+- O catálogo de provedores/modelos fica em `src/features/agente/modelos.ts`.
+- O histórico da conversa e o provedor/modelo escolhidos ficam no `localStorage`
+  do app, apenas neste computador.
 
 Sem chave conectada, o botão abre um convite para conectar a conta; o resto do
 app continua funcionando normalmente.
@@ -42,15 +48,16 @@ O loop de conversa faz no máximo 7 idas ao modelo por mensagem.
 
 ## Privacidade e custos
 
-- O uso da Model API é cobrado pela Meta na conta de cada usuário.
+- O uso de cada provedor é cobrado (ou limitado) na conta de cada usuário.
 - O agente nunca envia mensagens sozinho e não grava nada fora do computador.
 - Se a chave for recusada (401/403), o app apaga a chave e pede uma nova. Sem
   internet, a chave fica guardada para tentar de novo depois.
 
 ## Verificação técnica
 
-- `test/features/agente/agente.test.ts` cobre catálogo de modelos, definição das
-  ferramentas e execução local (fila, FAQ, classificação, rascunho).
+- `test/features/agente/agente.test.ts` cobre catálogo de provedores/modelos,
+  definição das ferramentas e execução local (fila, FAQ, classificação,
+  rascunho).
 - IPC em `src/electron/ipc-api/agente.ts`: `agente:salvar-chave`,
   `agente:ler-chave`, `agente:remover-chave`, `agente:testar-chave` e
   `agente:requisitar` (apenas `/models` e `/chat/completions`).
