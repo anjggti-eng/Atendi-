@@ -1,7 +1,7 @@
 import {
+  type EntradaCopiloto,
   atendimentoInbox,
   definirAnalisadorCopiloto,
-  type EntradaCopiloto,
 } from '../../../src/features/atendimento/inbox';
 import { carregarTickets } from '../../../src/features/atendimento/storage';
 
