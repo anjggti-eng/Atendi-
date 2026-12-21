@@ -6,7 +6,7 @@
     <title>Ateendi+ — atendimento no desktop, sem ruído</title>
     <meta
       name="description"
-      content="WhatsApp, Telegram, Gmail, Discord, YouTube e mais em uma única janela. Conecte quantas contas de WhatsApp quiser, responda por FAQ, transfira para humano e use uma licença offline. Baixe para Windows."
+      content="WhatsApp, Telegram, Gmail, Discord, YouTube e mais em uma única janela. Conecte quantas contas de WhatsApp quiser, responda por FAQ, use o copiloto IA que sugere respostas na bolha e transfira para humano. Licença offline. Baixe para Windows."
     />
     <meta name="theme-color" content="#08090b" />
     <meta name="color-scheme" content="dark" />
@@ -18,7 +18,7 @@
     />
     <meta
       property="og:description"
-      content="WhatsApp, Telegram, Gmail, Discord, YouTube, Instagram, Slack e mais no mesmo lugar. Conecte quantas contas de WhatsApp quiser, com respostas por FAQ, agente IA opcional com LLM grátis e licença offline. 7 dias grátis para Windows."
+      content="WhatsApp, Telegram, Gmail, Discord, YouTube, Instagram, Slack e mais no mesmo lugar. Conecte quantas contas de WhatsApp quiser, com respostas por FAQ, copiloto IA que sugere rascunhos na bolha, agente IA opcional com LLM grátis e licença offline. 7 dias grátis para Windows."
     />
     <meta property="og:image" content="assets/atendimento-faq.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -75,7 +75,7 @@
           <div class="hero__copy reveal">
             <p class="eyebrow">
               <span class="eyebrow__dot"></span>
-              Windows 10/11 · versão <span data-version>7.2.4-nightly.13</span>
+              Windows 10/11 · versão <span data-version>7.2.4-nightly.14</span>
             </p>
 
             <h1>
@@ -85,8 +85,9 @@
 
             <p class="lead">
               WhatsApp, Telegram, Gmail, Discord, YouTube e muito mais no mesmo
-              lugar. Conecte quantas contas de WhatsApp quiser — com FAQ local e
-              transbordo para uma pessoa de verdade.
+              lugar. Conecte quantas contas de WhatsApp quiser — com FAQ local,
+              um copiloto que sugere respostas na bolha e transbordo para uma
+              pessoa de verdade.
             </p>
 
             <div class="actions">
@@ -410,6 +411,16 @@
                 entra e sai fica entre você e o serviço que você já usa.
               </p>
             </article>
+
+            <article class="feature reveal">
+              <span class="feature__num">07</span>
+              <h3>Copiloto na bolha</h3>
+              <p>
+                Quando a FAQ não cobre, a IA conectada resume a mensagem em uma
+                linha e sugere um rascunho direto no balão de notificação. Você
+                revisa, usa ou transborda — nada é enviado sem o seu Enter.
+              </p>
+            </article>
           </div>
         </div>
       </section>
@@ -544,13 +555,13 @@
               <a
                 class="btn btn--light btn--block"
                 data-download="setup"
-                href="https://github.com/anjggti-eng/Atendi-/releases/download/v7.2.4-nightly.13/Ateendi-Setup-x64.exe"
+                href="https://github.com/anjggti-eng/Atendi-/releases/download/v7.2.4-nightly.14/Ateendi-Setup-x64.exe"
               >
                 Baixar instalador
               </a>
               <p class="download__meta">
                 <span data-meta="setup.size">139,5 MB</span> ·
-                <span data-meta="setup.version">7.2.4-nightly.13</span> · x64
+                <span data-meta="setup.version">7.2.4-nightly.14</span> · x64
               </p>
             </article>
 
@@ -567,13 +578,13 @@
               <a
                 class="btn btn--ghost btn--block"
                 data-download="zip"
-                href="https://github.com/anjggti-eng/Atendi-/releases/download/v7.2.4-nightly.13/Ateendi-Windows-x64.zip"
+                href="https://github.com/anjggti-eng/Atendi-/releases/download/v7.2.4-nightly.14/Ateendi-Windows-x64.zip"
               >
                 Baixar pacote .zip
               </a>
               <p class="download__meta">
                 <span data-meta="zip.size">184,8 MB</span> ·
-                <span data-meta="zip.version">7.2.4-nightly.13</span> · x64
+                <span data-meta="zip.version">7.2.4-nightly.14</span> · x64
               </p>
             </article>
           </div>
@@ -594,7 +605,7 @@
                 Cada download tem um SHA-256 publicado. Se quiser conferir, abra
                 o arquivo
                 <a
-                  href="https://github.com/anjggti-eng/Atendi-/releases/download/v7.2.4-nightly.13/SHA256SUMS.txt"
+                  href="https://github.com/anjggti-eng/Atendi-/releases/download/v7.2.4-nightly.14/SHA256SUMS.txt"
                   >SHA256SUMS.txt</a
                 >
                 e compare com o seu download.
@@ -720,10 +731,23 @@
                 respondido. Opcionalmente, há um <strong>Agente IA integrado</strong>
                 que aceita qualquer LLM compatível com OpenAI (presets de
                 Groq/Gemini/OpenRouter com chave grátis, ou sua própria chave) para
-                ajudar a ler a fila e rascunhar respostas. A chave fica criptografada
+                ajudar a ler a fila e rascunhar respostas. Quando uma mensagem
+                transborda, o <strong>Copiloto na bolha</strong> resume o caso e
+                sugere um rascunho direto na notificação — você revisa e aperta
+                Enter. A chave fica criptografada
                 no seu computador, as chamadas vão direto para o provedor e nada é
                 enviado sem você apertar Enter. Você também pode abrir Muse, ChatGPT,
                 Claude e OpenCode em abas isoladas dentro do app.
+              </p>
+            </details>
+            <details>
+              <summary>O que é o Copiloto na bolha?</summary>
+              <p>
+                É a notificação que aparece quando chega uma mensagem. Ela diz se
+                a FAQ cobriu o assunto, mostra um resumo de uma linha e, quando a
+                IA está conectada, um rascunho pronto para revisar. Você escolhe
+                usar o rascunho, transbordar ou abrir a conversa — e nada é
+                enviado sem o seu Enter.
               </p>
             </details>
             <details>
