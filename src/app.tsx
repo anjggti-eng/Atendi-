@@ -1,4 +1,4 @@
-import { webFrame } from 'electron';
+import { ipcRenderer, webFrame } from 'electron';
 
 import { RouterStore } from '@superwf/mobx-react-router';
 import { createHashHistory } from 'history';
@@ -14,6 +14,7 @@ import TouchBarFactory from './lib/TouchBar';
 import storeFactory from './stores';
 
 import I18N from './I18n';
+import { criarAgenteBridge } from './features/agente/bridge';
 import FerdiumRoutes from './routes';
 
 // Basic electron Setup
@@ -36,6 +37,7 @@ window.addEventListener('load', () => {
     menu,
     touchBar,
     features: {},
+    ...criarAgenteBridge(ipcRenderer),
     render() {
       const preparedApp = (
         <Provider stores={stores} actions={actions}>
